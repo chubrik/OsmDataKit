@@ -22,9 +22,9 @@
     <PackageReference Include="OsmSharp" Version="6.*" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)'=='netstandard2.0' Or '$(TargetFramework)'=='netframework462'">
+  <ItemGroup Condition="'$(TargetFramework)'=='netstandard2.0'">
     <PackageReference Include="Microsoft.Bcl.HashCode" Version="1.*" />
-    <PackageReference Include="System.Text.Json" Version="6.*" />
+    <PackageReference Include="System.Text.Json" Version="10.*" />
   </ItemGroup>
 
 </Project>
