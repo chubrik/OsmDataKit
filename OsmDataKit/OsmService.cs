@@ -266,7 +266,7 @@ public static class OsmService
                             if (requestWayIds.Count > 0)
                             {
                                 thisType = OsmGeoType.Way;
-                                continue;
+                                goto case OsmGeoType.Way;
                             }
 
                             Logger.Info("0 ways loaded");
@@ -274,7 +274,7 @@ public static class OsmService
                             if (requestRelationIds.Count > 0 || loadAllRelations)
                             {
                                 thisType = OsmGeoType.Relation;
-                                continue;
+                                goto case OsmGeoType.Relation;
                             }
 
                             goto Complete;
@@ -310,7 +310,7 @@ public static class OsmService
                             if (requestRelationIds.Count > 0 || loadAllRelations)
                             {
                                 thisType = OsmGeoType.Relation;
-                                continue;
+                                goto case OsmGeoType.Relation;
                             }
 
                             goto Complete;
@@ -657,6 +657,7 @@ public static class OsmService
             var rootNodes = allNodes.Values.Where(i => !childNodeIds.Contains(i.Id)).ToList();
             var rootWays = allWays.Values.Where(i => !childWayIds.Contains(i.Id)).ToList();
             var rootRelations = allRelations.Values.Where(i => !childRelationIds.Contains(i.Id)).ToList();
+            AddCycleRoots(rootRelations, allRelations.Values);
 
             var completeGeos = new CompleteGeoObjects
             (
@@ -670,6 +671,27 @@ public static class OsmService
 
             return completeGeos;
         });
+
+    // Every relation in a cycle is a child, so a cycle without outer parents needs one of its relations as a root.
+    // Requested relations go first in the collection, so they are preferred.
+    private static void AddCycleRoots(List<RelationObject> rootRelations, IEnumerable<RelationObject> allRelations)
+    {
+        var reached = new HashSet<RelationObject>(rootRelations.SelfAndDescendants());
+        var cycleRoots = new List<RelationObject>();
+
+        foreach (var relation in allRelations)
+        {
+            if (reached.Contains(relation))
+                continue;
+
+            var tree = new HashSet<RelationObject>(relation.SelfAndDescendants());
+            cycleRoots.RemoveAll(tree.Contains);
+            cycleRoots.Add(relation);
+            reached.UnionWith(tree);
+        }
+
+        rootRelations.AddRange(cycleRoots);
+    }
 
     #endregion
 

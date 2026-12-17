@@ -39,9 +39,6 @@ public class WayObject : GeoObject
         if (nodeIds == null)
             throw new ArgumentNullException(nameof(nodeIds));
 
-        if (nodeIds.Count == 0)
-            throw new ArgumentException(nameof(nodeIds));
-
         MissedNodeIds = nodeIds;
     }
 
@@ -53,7 +50,6 @@ public class WayObject : GeoObject
     internal void FillNodes(IReadOnlyList<NodeObject> nodes)
     {
         Debug.Assert(Nodes == null);
-        Debug.Assert(nodes.Count > 0);
 
         Nodes = nodes ?? throw new ArgumentNullException(nameof(nodes));
 

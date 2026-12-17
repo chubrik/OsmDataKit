@@ -37,9 +37,6 @@ public class RelationObject : GeoObject
         if (memberInfos == null)
             throw new ArgumentNullException(nameof(memberInfos));
 
-        if (memberInfos.Count == 0)
-            throw new ArgumentException(nameof(memberInfos));
-
         MissedMembers = memberInfos;
     }
 
@@ -51,7 +48,6 @@ public class RelationObject : GeoObject
     internal void FillMembers(IReadOnlyList<RelationMemberObject> members)
     {
         Debug.Assert(Members == null);
-        Debug.Assert(members.Count > 0);
 
         Members = members ?? throw new ArgumentNullException(nameof(members));
 
