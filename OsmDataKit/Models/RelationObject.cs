@@ -51,9 +51,15 @@ public class RelationObject : GeoObject
 
         Members = members ?? throw new ArgumentNullException(nameof(members));
 
+        if (members.Count == MissedMembers!.Count)
+        {
+            MissedMembers = null;
+            return;
+        }
+
         var missedDict = new Dictionary<(string? role, OsmGeoType type, long id), RelationMemberInfo>(members.Count);
 
-        foreach (var missedMember in MissedMembers!)
+        foreach (var missedMember in MissedMembers)
             if (!missedDict.ContainsKey((missedMember.Role, missedMember.Type, missedMember.Id)))
                 missedDict.Add((missedMember.Role, missedMember.Type, missedMember.Id), missedMember);
 

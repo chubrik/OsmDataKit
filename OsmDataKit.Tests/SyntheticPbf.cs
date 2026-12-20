@@ -19,7 +19,7 @@ internal static class SyntheticPbf
             geo.UserName = "test";
             geo.TimeStamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             geo.Visible = true;
-            geo.Tags = new TagsCollection();
+            geo.Tags ??= new TagsCollection();
         }
 
         var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.osm.pbf");

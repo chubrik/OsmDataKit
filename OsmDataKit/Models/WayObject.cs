@@ -53,6 +53,12 @@ public class WayObject : GeoObject
 
         Nodes = nodes ?? throw new ArgumentNullException(nameof(nodes));
 
+        if (nodes.Count == MissedNodeIds!.Count)
+        {
+            MissedNodeIds = null;
+            return;
+        }
+
         var missedSet = new HashSet<long>(MissedNodeIds);
 
         foreach (var node in nodes)
