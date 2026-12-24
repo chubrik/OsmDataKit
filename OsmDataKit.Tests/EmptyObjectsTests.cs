@@ -9,12 +9,13 @@ using System.Linq;
 [TestClass]
 public class EmptyObjectsTests
 {
+    private OsmLoader _loader = null!;
     private string _pbfPath = null!;
 
     [TestInitialize]
     public void Initialize()
     {
-        OsmLoader.CacheDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        _loader = new OsmLoader(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
 
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
@@ -27,8 +28,8 @@ public class EmptyObjectsTests
     {
         File.Delete(_pbfPath);
 
-        if (Directory.Exists(OsmLoader.CacheDirectory))
-            Directory.Delete(OsmLoader.CacheDirectory, recursive: true);
+        if (Directory.Exists(_loader.CacheDirectory))
+            Directory.Delete(_loader.CacheDirectory, recursive: true);
     }
 
     [TestMethod]
@@ -38,7 +39,7 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmLoader.LoadObjects(_pbfPath, cacheName: "relation", request);
+            var geos = _loader.LoadObjects(_pbfPath, cacheName: "relation", request);
             var relation = geos.Relations.Single();
 
             Assert.AreEqual(20, relation.Id);
@@ -53,7 +54,7 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmLoader.LoadObjects(_pbfPath, cacheName: "way", request);
+            var geos = _loader.LoadObjects(_pbfPath, cacheName: "way", request);
             var way = geos.Ways.Single();
 
             Assert.AreEqual(10, way.Id);
@@ -68,7 +69,7 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmLoader.LoadCompleteObjects(_pbfPath, cacheName: "complete", request);
+            var geos = _loader.LoadCompleteObjects(_pbfPath, cacheName: "complete", request);
             var way = geos.RootWays.Single();
             var relation = geos.RootRelations.Single();
 

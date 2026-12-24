@@ -8,6 +8,8 @@ using System.Linq;
 [TestClass]
 public class ObjectStateTests
 {
+    private static readonly OsmLoader _loader = new();
+
     private const long MissingId = 99;
 
     private static readonly GeoRequest _request = new() { WayIds = new long[] { 10 }, RelationIds = new long[] { 20 } };
@@ -35,7 +37,7 @@ public class ObjectStateTests
     [TestMethod]
     public void ElementaryObjectsHaveNoChildren()
     {
-        var geos = OsmLoader.LoadObjects(_pbfPath, _request);
+        var geos = _loader.LoadObjects(_pbfPath, _request);
         var way = geos.Ways.Single();
         var relation = geos.Relations.Single();
 
@@ -54,7 +56,7 @@ public class ObjectStateTests
     [TestMethod]
     public void CompleteObjectsKeepOnlyMissingChildren()
     {
-        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, _request);
+        var geos = _loader.LoadCompleteObjects(_pbfPath, _request);
         var way = geos.RootWays.Single();
         var relation = geos.RootRelations.Single();
 
@@ -77,7 +79,7 @@ public class ObjectStateTests
 
         try
         {
-            var geos = OsmLoader.LoadCompleteObjects(pbfPath, _request);
+            var geos = _loader.LoadCompleteObjects(pbfPath, _request);
             var relation = geos.RootRelations.Single();
             var way = relation.Members.Ways().Single();
 

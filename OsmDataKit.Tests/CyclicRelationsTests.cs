@@ -10,6 +10,8 @@ using System.Linq;
 [TestClass]
 public class CyclicRelationsTests
 {
+    private static readonly OsmLoader _loader = new();
+
     private string _pbfPath = null!;
 
     [TestInitialize]
@@ -43,7 +45,7 @@ public class CyclicRelationsTests
     public void RequestedRelationIsRoot(long relationId, bool lowMemoryMode)
     {
         var request = new GeoRequest { RelationIds = new[] { relationId } };
-        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, request, lowMemoryMode: lowMemoryMode);
+        var geos = _loader.LoadCompleteObjects(_pbfPath, request, lowMemoryMode: lowMemoryMode);
 
         AssertIds(new[] { relationId }, geos.RootRelations);
     }
@@ -51,7 +53,7 @@ public class CyclicRelationsTests
     [TestMethod]
     public void RequestedRelationIsRootWhenReadFromCache()
     {
-        OsmLoader.CacheDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        var loader = new OsmLoader(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
 
         try
         {
@@ -59,13 +61,13 @@ public class CyclicRelationsTests
 
             for (var i = 0; i < 2; i++)
             {
-                var geos = OsmLoader.LoadCompleteObjects(_pbfPath, cacheName: "cycle", request);
+                var geos = loader.LoadCompleteObjects(_pbfPath, cacheName: "cycle", request);
                 AssertIds(new long[] { 21 }, geos.RootRelations);
             }
         }
         finally
         {
-            Directory.Delete(OsmLoader.CacheDirectory, recursive: true);
+            Directory.Delete(loader.CacheDirectory, recursive: true);
         }
     }
 
@@ -73,7 +75,7 @@ public class CyclicRelationsTests
     public void ParentOfCycleIsTheOnlyRoot()
     {
         var request = new GeoRequest { RelationIds = new long[] { 20, 23 } };
-        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, request);
+        var geos = _loader.LoadCompleteObjects(_pbfPath, request);
 
         AssertIds(new long[] { 23 }, geos.RootRelations);
         AssertIds(new long[] { 23, 20, 21 }, geos.AllRelations());
@@ -83,7 +85,7 @@ public class CyclicRelationsTests
     public void NestedCycleIsNotRoot()
     {
         var request = new GeoRequest { RelationIds = new long[] { 18, 24 } };
-        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, request);
+        var geos = _loader.LoadCompleteObjects(_pbfPath, request);
 
         AssertIds(new long[] { 24 }, geos.RootRelations);
     }
@@ -92,7 +94,7 @@ public class CyclicRelationsTests
     public void CycleIsTraversedOnce()
     {
         var request = new GeoRequest { RelationIds = new long[] { 20 } };
-        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, request);
+        var geos = _loader.LoadCompleteObjects(_pbfPath, request);
         var relation = geos.RootRelations.Single();
 
         AssertIds(new long[] { 21 }, relation.AllChildRelations());

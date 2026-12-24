@@ -10,7 +10,7 @@ public class Tests : TestsBase
     [TestMethod]
     public void ValidatePbf()
     {
-        OsmLoader.ValidateSource(PbfPath);
+        Loader.ValidateSource(PbfPath);
     }
 
     [TestMethod]
@@ -18,7 +18,7 @@ public class Tests : TestsBase
     {
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmLoader.LoadObjects(PbfPath, "Places", i => i.Tags.ContainsKey("place"));
+            var geos = Loader.LoadObjects(PbfPath, "Places", i => i.Tags.ContainsKey("place"));
             Assert.IsTrue(geos.Nodes.Count > 100);
             Assert.IsTrue(geos.Ways.Count > 5000);
             Assert.IsTrue(geos.Relations.Count > 1000);
@@ -36,7 +36,7 @@ public class Tests : TestsBase
         long relationId = 2969204;
 
         var request = new GeoRequest { RelationIds = new[] { relationId } };
-        var completeGeos = OsmLoader.LoadCompleteObjects(PbfPath, cacheName: title, request);
+        var completeGeos = Loader.LoadCompleteObjects(PbfPath, cacheName: title, request);
 
         Assert.IsTrue(completeGeos.RootNodes.Count == 0);
         Assert.IsTrue(completeGeos.RootWays.Count == 0);

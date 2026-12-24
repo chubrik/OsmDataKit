@@ -8,6 +8,8 @@ using System.Linq;
 [TestClass]
 public class MissingIdsTests
 {
+    private static readonly OsmLoader _loader = new();
+
     private static readonly Node _node = new() { Id = 1, Latitude = 1, Longitude = 1 };
     private static readonly Way _way = new() { Id = 10, Nodes = new long[] { 1 } };
 
@@ -37,7 +39,7 @@ public class MissingIdsTests
 
         try
         {
-            var geos = OsmLoader.LoadObjects(pbfPath, new GeoRequest(nodeIds, wayIds, relationIds));
+            var geos = _loader.LoadObjects(pbfPath, new GeoRequest(nodeIds, wayIds, relationIds));
 
             Assert.AreEqual(nodeIds != null ? 1 : 0, geos.Nodes.Count);
             Assert.AreEqual(wayIds != null ? 1 : 0, geos.Ways.Count);

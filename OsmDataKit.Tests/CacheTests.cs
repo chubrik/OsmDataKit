@@ -15,17 +15,19 @@ public class CacheTests
     private static readonly GeoRequest _request =
         new(new long[] { 1, 97 }, new long[] { 10, 98 }, new long[] { 20, 99 });
 
-    private static string CachePath => Path.Combine(OsmLoader.CacheDirectory, CacheName + ".json");
+    private OsmLoader _loader = null!;
+
+    private string CachePath => Path.Combine(_loader.CacheDirectory, CacheName + ".json");
 
     [TestInitialize]
     public void Initialize()
     {
-        OsmLoader.CacheDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-        Directory.CreateDirectory(OsmLoader.CacheDirectory);
+        _loader = new OsmLoader(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
+        Directory.CreateDirectory(_loader.CacheDirectory);
     }
 
     [TestCleanup]
-    public void Cleanup() => Directory.Delete(OsmLoader.CacheDirectory, recursive: true);
+    public void Cleanup() => Directory.Delete(_loader.CacheDirectory, recursive: true);
 
     [TestMethod]
     public void AllDataIsReadFromCache()
@@ -39,7 +41,7 @@ public class CacheTests
 
         try
         {
-            expected = OsmLoader.LoadObjects(pbfPath, CacheName, _request);
+            expected = _loader.LoadObjects(pbfPath, CacheName, _request);
         }
         finally
         {
@@ -47,12 +49,12 @@ public class CacheTests
         }
 
         // The source is deleted, so this is read from cache
-        var actual = OsmLoader.LoadObjects(pbfPath, CacheName, _request);
+        var actual = _loader.LoadObjects(pbfPath, CacheName, _request);
 
         Assert.AreEqual(expected.Nodes.Single().Location, actual.Nodes.Single().Location);
         AssertData(expected);
         AssertData(actual);
-        CollectionAssert.AreEqual(new[] { CachePath }, Directory.GetFiles(OsmLoader.CacheDirectory));
+        CollectionAssert.AreEqual(new[] { CachePath }, Directory.GetFiles(_loader.CacheDirectory));
     }
 
     [TestMethod]
@@ -64,7 +66,7 @@ public class CacheTests
             "\"Relations\":[{\"i\":20,\"m\":[{\"t\":1,\"i\":10,\"r\":\"outer\"}]}]," +
             "\"MissingNodeIds\":[97],\"MissingWayIds\":[98],\"MissingRelationIds\":[99]}");
 
-        AssertData(OsmLoader.LoadObjects("none.osm.pbf", CacheName, _request));
+        AssertData(_loader.LoadObjects("none.osm.pbf", CacheName, _request));
     }
 
     [TestMethod]
@@ -77,14 +79,14 @@ public class CacheTests
 
         try
         {
-            Assert.ThrowsException<IOException>(() => OsmLoader.LoadObjects(pbfPath, CacheName, _request));
+            Assert.ThrowsException<IOException>(() => _loader.LoadObjects(pbfPath, CacheName, _request));
         }
         finally
         {
             File.Delete(pbfPath);
         }
 
-        Assert.AreEqual(0, Directory.GetFiles(OsmLoader.CacheDirectory).Length);
+        Assert.AreEqual(0, Directory.GetFiles(_loader.CacheDirectory).Length);
     }
 
     private static void AssertData(GeoObjects geos)

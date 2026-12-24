@@ -49,13 +49,15 @@ using OsmDataKit;
 bool requestByFilter(OsmGeo geo) => geo.Tags.ContainsKey("place");
 var requestByIds = new GeoRequest(nodeIds, wayIds, relationIds);
 
+var loader = new OsmLoader();
+
 // Loading elementary geo objects
-GeoObjects geosByFilter = OsmLoader.LoadObjects(pathToPbf, requestByFilter);
-GeoObjects geosByIds = OsmLoader.LoadObjects(pathToPbf, requestByIds);
+GeoObjects geosByFilter = loader.LoadObjects(pathToPbf, requestByFilter);
+GeoObjects geosByIds = loader.LoadObjects(pathToPbf, requestByIds);
 
 // Loading complete geo objects
-CompleteGeoObjects completeByFilter = OsmLoader.LoadCompleteObjects(pathToPbf, requestByFilter);
-CompleteGeoObjects completeByIds = OsmLoader.LoadCompleteObjects(pathToPbf, requestByIds);
+CompleteGeoObjects completeByFilter = loader.LoadCompleteObjects(pathToPbf, requestByFilter);
+CompleteGeoObjects completeByIds = loader.LoadCompleteObjects(pathToPbf, requestByIds);
 ```
 <br>
 
@@ -94,12 +96,21 @@ class CompleteGeoObjects
 Loading from the database takes significant time, for continents it can be hours.
 OsmDataKit allows you to cache the result of any request to a file. To do this, specify the argument `cacheName`.
 ```csharp
-OsmLoader.CacheDirectory = "osm-cache";
+var loader = new OsmLoader(cacheDirectory: "osm-cache");
 
-var geosByFilter = OsmLoader.LoadObjects(pathToPbf, cacheName: "geosByFilter", requestByFilter);
-var geosByIds = OsmLoader.LoadObjects(pathToPbf, cacheName: "geosByIds", requestByIds);
-var completeByFilter = OsmLoader.LoadCompleteObjects(pathToPbf, cacheName: "completeByFilter", requestByFilter);
-var completeByIds = OsmLoader.LoadCompleteObjects(pathToPbf, cacheName: "completeByIds", requestByIds);
+var geosByFilter = loader.LoadObjects(pathToPbf, cacheName: "geosByFilter", requestByFilter);
+var geosByIds = loader.LoadObjects(pathToPbf, cacheName: "geosByIds", requestByIds);
+var completeByFilter = loader.LoadCompleteObjects(pathToPbf, cacheName: "completeByFilter", requestByFilter);
+var completeByIds = loader.LoadCompleteObjects(pathToPbf, cacheName: "completeByIds", requestByIds);
+```
+
+### Logging
+By default, OsmDataKit writes nothing. To see the progress, pass any `ILogger` from `Microsoft.Extensions.Logging`.
+The built-in `OsmConsoleLogger` writes nested steps with their duration to the console.
+```csharp
+using OsmDataKit.Logging;
+
+var loader = new OsmLoader(logger: new OsmConsoleLogger());
 ```
 <br>
 

@@ -1,6 +1,6 @@
 ﻿namespace OsmDataKit.Internal;
 
-using OsmDataKit.Logging;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 
-internal static class CacheProvider
+internal sealed class CacheProvider
 {
     private static readonly JsonSerializerOptions _options =
         new() { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
@@ -19,15 +19,24 @@ internal static class CacheProvider
     private static readonly WayObjectConverter _wayConverter = new();
     private static readonly RelationObjectConverter _relationConverter = new();
 
-    public static bool Has(string cacheName) => File.Exists(CachePath(cacheName));
+    private readonly string _directory;
+    private readonly ILogger _logger;
 
-    public static void Delete(string cacheName) => File.Delete(CachePath(cacheName));
+    public CacheProvider(string directory, ILogger logger)
+    {
+        _directory = directory;
+        _logger = logger;
+    }
 
-    public static GeoContext Get(string cacheName)
+    public bool Has(string cacheName) => File.Exists(CachePath(cacheName));
+
+    public void Delete(string cacheName) => File.Delete(CachePath(cacheName));
+
+    public GeoContext Get(string cacheName)
     {
         var path = CachePath(cacheName);
 
-        return Logger.Info($"Read cache file \"{path}\"", () =>
+        return _logger.Timed(LogLevel.Information, $"Read cache file \"{path}\"", () =>
         {
             using var stream = File.OpenRead(path);
             var context = JsonSerializer.Deserialize<GeoContext>(stream, _options);
@@ -40,17 +49,17 @@ internal static class CacheProvider
         });
     }
 
-    public static void Put(string cacheName, GeoContext context)
+    public void Put(string cacheName, GeoContext context)
     {
         var path = CachePath(cacheName);
 
-        Logger.Info($"Write cache file \"{path}\"", () =>
+        _logger.Timed(LogLevel.Information, $"Write cache file \"{path}\"", () =>
         {
             var dirPath = Path.GetFullPath(path + @"\..");
 
             if (!Directory.Exists(dirPath))
             {
-                Logger.Debug($"Create directory \"{dirPath}\"");
+                _logger.LogDebug("Create directory \"{Path}\"", dirPath);
                 Directory.CreateDirectory(dirPath);
             }
 
@@ -64,7 +73,7 @@ internal static class CacheProvider
 
                 if (File.Exists(path))
                 {
-                    Logger.Debug("Delete previous cache file");
+                    _logger.LogDebug("Delete previous cache file");
                     File.Delete(path);
                 }
 
@@ -107,6 +116,6 @@ internal static class CacheProvider
         writer.WriteEndArray();
     }
 
-    private static string CachePath(string cacheName) =>
-        @$"{OsmLoader.CacheDirectory}\{cacheName}.json";
+    private string CachePath(string cacheName) =>
+        @$"{_directory}\{cacheName}.json";
 }

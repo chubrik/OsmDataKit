@@ -1,5 +1,6 @@
 namespace OsmDataKit.Tests;
 
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OsmDataKit.Logging;
 using OsmSharp;
@@ -13,34 +14,36 @@ public class ArgumentsTests
     private const string PbfPath = "none.osm.pbf";
     private const string CacheName = "cache";
 
+    private static readonly OsmLoader _loader = new();
+    private static readonly OsmConsoleLogger _logger = new();
     private static readonly GeoRequest _request = new();
     private static readonly Func<OsmGeo, bool> _filter = _ => true;
 
     private static readonly (string paramName, Action action)[] _nullArguments =
     {
-        ("pbfPath", () => OsmLoader.ValidateSource(null!)),
+        ("pbfPath", () => _loader.ValidateSource(null!)),
 
-        ("pbfPath", () => OsmLoader.LoadObjects(null!, _filter)),
-        ("pbfPath", () => OsmLoader.LoadObjects(null!, _request)),
-        ("pbfPath", () => OsmLoader.LoadObjects(null!, CacheName, _filter)),
-        ("pbfPath", () => OsmLoader.LoadObjects(null!, CacheName, _request)),
-        ("cacheName", () => OsmLoader.LoadObjects(PbfPath, null!, _filter)),
-        ("cacheName", () => OsmLoader.LoadObjects(PbfPath, null!, _request)),
-        ("filter", () => OsmLoader.LoadObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
-        ("filter", () => OsmLoader.LoadObjects(PbfPath, CacheName, (Func<OsmGeo, bool>)null!)),
-        ("request", () => OsmLoader.LoadObjects(PbfPath, (GeoRequest)null!)),
-        ("request", () => OsmLoader.LoadObjects(PbfPath, CacheName, (GeoRequest)null!)),
+        ("pbfPath", () => _loader.LoadObjects(null!, _filter)),
+        ("pbfPath", () => _loader.LoadObjects(null!, _request)),
+        ("pbfPath", () => _loader.LoadObjects(null!, CacheName, _filter)),
+        ("pbfPath", () => _loader.LoadObjects(null!, CacheName, _request)),
+        ("cacheName", () => _loader.LoadObjects(PbfPath, null!, _filter)),
+        ("cacheName", () => _loader.LoadObjects(PbfPath, null!, _request)),
+        ("filter", () => _loader.LoadObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
+        ("filter", () => _loader.LoadObjects(PbfPath, CacheName, (Func<OsmGeo, bool>)null!)),
+        ("request", () => _loader.LoadObjects(PbfPath, (GeoRequest)null!)),
+        ("request", () => _loader.LoadObjects(PbfPath, CacheName, (GeoRequest)null!)),
 
-        ("pbfPath", () => OsmLoader.LoadCompleteObjects(null!, _filter)),
-        ("pbfPath", () => OsmLoader.LoadCompleteObjects(null!, _request)),
-        ("pbfPath", () => OsmLoader.LoadCompleteObjects(null!, CacheName, _filter)),
-        ("pbfPath", () => OsmLoader.LoadCompleteObjects(null!, CacheName, _request)),
-        ("cacheName", () => OsmLoader.LoadCompleteObjects(PbfPath, null!, _filter)),
-        ("cacheName", () => OsmLoader.LoadCompleteObjects(PbfPath, null!, _request)),
-        ("filter", () => OsmLoader.LoadCompleteObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
-        ("filter", () => OsmLoader.LoadCompleteObjects(PbfPath, CacheName, (Func<OsmGeo, bool>)null!)),
-        ("request", () => OsmLoader.LoadCompleteObjects(PbfPath, (GeoRequest)null!)),
-        ("request", () => OsmLoader.LoadCompleteObjects(PbfPath, CacheName, (GeoRequest)null!)),
+        ("pbfPath", () => _loader.LoadCompleteObjects(null!, _filter)),
+        ("pbfPath", () => _loader.LoadCompleteObjects(null!, _request)),
+        ("pbfPath", () => _loader.LoadCompleteObjects(null!, CacheName, _filter)),
+        ("pbfPath", () => _loader.LoadCompleteObjects(null!, CacheName, _request)),
+        ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, null!, _filter)),
+        ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, null!, _request)),
+        ("filter", () => _loader.LoadCompleteObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
+        ("filter", () => _loader.LoadCompleteObjects(PbfPath, CacheName, (Func<OsmGeo, bool>)null!)),
+        ("request", () => _loader.LoadCompleteObjects(PbfPath, (GeoRequest)null!)),
+        ("request", () => _loader.LoadCompleteObjects(PbfPath, CacheName, (GeoRequest)null!)),
 
         ("node", () => new NodeObject(null!)),
         ("way", () => new WayObject(null!)),
@@ -68,18 +71,21 @@ public class ArgumentsTests
         ("relation", () => ((RelationObject)null!).AllChildWays()),
         ("relation", () => ((RelationObject)null!).AllChildRelations()),
 
-        ("action", () => Logger.Info("message", (Action)null!)),
-        ("action", () => Logger.Info("message", (Func<int>)null!)),
-        ("action", () => Logger.Success("message", (Action)null!)),
-        ("action", () => Logger.Success("message", (Func<int>)null!)),
+        ("action", () => _logger.Info("message", (Action)null!)),
+        ("action", () => _logger.Info("message", (Func<int>)null!)),
+        ("action", () => _logger.Success("message", (Action)null!)),
+        ("action", () => _logger.Success("message", (Func<int>)null!)),
+        ("formatter", () => _logger.Log(LogLevel.Information, default, "state", null, null!)),
     };
 
     private static readonly (string paramName, Action action)[] _emptyArguments =
     {
-        ("cacheName", () => OsmLoader.LoadObjects(PbfPath, "", _filter)),
-        ("cacheName", () => OsmLoader.LoadObjects(PbfPath, " ", _request)),
-        ("cacheName", () => OsmLoader.LoadCompleteObjects(PbfPath, "", _filter)),
-        ("cacheName", () => OsmLoader.LoadCompleteObjects(PbfPath, " ", _request)),
+        ("cacheDirectory", () => new OsmLoader(cacheDirectory: "")),
+        ("cacheDirectory", () => new OsmLoader(cacheDirectory: " ")),
+        ("cacheName", () => _loader.LoadObjects(PbfPath, "", _filter)),
+        ("cacheName", () => _loader.LoadObjects(PbfPath, " ", _request)),
+        ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, "", _filter)),
+        ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, " ", _request)),
         ("nodes", () => new WayObject(1, new NodeObject[0])),
         ("members", () => new RelationObject(1, new RelationMemberObject[0])),
         ("locations", () => new Location[0].CenterLocation()),
@@ -87,10 +93,10 @@ public class ArgumentsTests
 
     private static readonly (string paramName, Action action)[] _outOfRangeArguments =
     {
-        ("stepLimit", () => OsmLoader.LoadCompleteObjects(PbfPath, _filter, stepLimit: 0)),
-        ("stepLimit", () => OsmLoader.LoadCompleteObjects(PbfPath, _request, stepLimit: -1)),
-        ("stepLimit", () => OsmLoader.LoadCompleteObjects(PbfPath, CacheName, _filter, stepLimit: 0)),
-        ("stepLimit", () => OsmLoader.LoadCompleteObjects(PbfPath, CacheName, _request, stepLimit: 0)),
+        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, _filter, stepLimit: 0)),
+        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, _request, stepLimit: -1)),
+        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _filter, stepLimit: 0)),
+        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _request, stepLimit: 0)),
         ("id", () => new NodeObject(0, 1f, 1f)),
         ("id", () => new RelationMemberInfo(OsmGeoType.Node, 0, "role")),
     };

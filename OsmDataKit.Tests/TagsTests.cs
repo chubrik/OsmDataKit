@@ -11,6 +11,8 @@ using System.Linq;
 [TestClass]
 public class TagsTests
 {
+    private static readonly OsmLoader _loader = new();
+
     [TestMethod]
     public void ObjectsWithoutTagsHaveEmptyTags()
     {
@@ -85,7 +87,7 @@ public class TagsTests
 
         try
         {
-            return OsmLoader.LoadObjects(pbfPath, _ => true).Nodes.Single();
+            return _loader.LoadObjects(pbfPath, _ => true).Nodes.Single();
         }
         finally
         {

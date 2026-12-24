@@ -1,7 +1,8 @@
 ﻿namespace OsmDataKit;
 
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using OsmDataKit.Internal;
-using OsmDataKit.Logging;
 using OsmSharp;
 using OsmSharp.Streams;
 using System;
@@ -9,17 +10,32 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-public static class OsmLoader
+public sealed class OsmLoader
 {
-    public static string CacheDirectory { get; set; } = "$osm-cache";
+    private const string _defaultCacheDirectory = "$osm-cache";
+
+    private readonly ILogger _logger;
+    private readonly CacheProvider _cache;
+
+    public string CacheDirectory { get; }
+
+    public OsmLoader(string? cacheDirectory = null, ILogger? logger = null)
+    {
+        CacheDirectory = cacheDirectory != null
+            ? Guard.NotNullOrWhiteSpace(cacheDirectory, nameof(cacheDirectory))
+            : _defaultCacheDirectory;
+
+        _logger = logger ?? NullLogger.Instance;
+        _cache = new CacheProvider(CacheDirectory, _logger);
+    }
 
     #region Validate
 
-    public static void ValidateSource(string pbfPath)
+    public void ValidateSource(string pbfPath)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
 
-        Logger.Info($"Validate OSM source \"{pbfPath}\"", () =>
+        _logger.Timed(LogLevel.Information, $"Validate OSM source \"{pbfPath}\"", () =>
         {
             var previousType = OsmGeoType.Node;
             long? previousId = 0;
@@ -40,7 +56,7 @@ public static class OsmLoader
 
                     if (osmGeo.Type > previousType)
                     {
-                        Logger.Info($"{thisCount} {previousType.ToString().ToLower()}s found");
+                        _logger.LogInformation("{Count} {Type}s found", thisCount, previousType.ToString().ToLower());
                         thisCount = 0;
                         previousType = osmGeo.Type;
                         previousId = 0;
@@ -52,7 +68,9 @@ public static class OsmLoader
                     if (id != null)
                     {
                         if (osmGeo.Type < previousType || id < previousId)
-                            Logger.Warning($"Entries not sorted: was {previousType}-{previousId}, then {osmGeo.Type}-{id}");
+                            _logger.LogWarning(
+                                "Entries not sorted: was {PreviousType}-{PreviousId}, then {Type}-{Id}",
+                                previousType, previousId, osmGeo.Type, id);
 
                         previousId = id;
                     }
@@ -78,20 +96,20 @@ public static class OsmLoader
                 }
             }
 
-            Logger.Info($"{thisCount} {previousType.ToString().ToLower()}s found");
-            Logger.Info($"{totalCount} total entries");
+            _logger.LogInformation("{Count} {Type}s found", thisCount, previousType.ToString().ToLower());
+            _logger.LogInformation("{Count} total entries", totalCount);
 
             if (noIdCount > 0)
-                Logger.Warning($"{noIdCount} entries has no id");
+                _logger.LogWarning("{Count} entries has no id", noIdCount);
 
             if (wayNoNodesCount > 0)
-                Logger.Warning($"{wayNoNodesCount} ways has no nodes");
+                _logger.LogWarning("{Count} ways has no nodes", wayNoNodesCount);
 
             if (relNoMembersCount > 0)
-                Logger.Warning($"{relNoMembersCount} relation has no members");
+                _logger.LogWarning("{Count} relation has no members", relNoMembersCount);
 
             if (relNoRoleCount > 0)
-                Logger.Warning($"{relNoRoleCount} relation members has no role");
+                _logger.LogWarning("{Count} relation members has no role", relNoRoleCount);
         });
     }
 
@@ -99,7 +117,7 @@ public static class OsmLoader
 
     #region Load objects
 
-    public static GeoObjects LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
+    public GeoObjects LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(filter, nameof(filter));
@@ -107,7 +125,7 @@ public static class OsmLoader
         return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
     }
 
-    public static GeoObjects LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
+    public GeoObjects LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
@@ -116,13 +134,13 @@ public static class OsmLoader
         return new(Load(pbfPath, cacheName, filter, loadAllRelations: false));
     }
 
-    private static GeoContext Load(string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations) =>
-        Logger.Info($"Load geo objects \"{pbfPath}\"", () =>
+    private GeoContext Load(string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations) =>
+        _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
 
-            if (useCache && CacheProvider.Has(cacheName!))
-                return CacheProvider.Get(cacheName!);
+            if (useCache && _cache.Has(cacheName!))
+                return _cache.Get(cacheName!);
 
             var loadedNodes = new Dictionary<long, NodeObject>();
             var loadedWays = new Dictionary<long, WayObject>();
@@ -166,7 +184,9 @@ public static class OsmLoader
                     }
             }
 
-            Logger.Info($"Loaded: {loadedNodes.Count} nodes, {loadedWays.Count} ways, {loadedRelations.Count} relations");
+            _logger.LogInformation(
+                "Loaded: {Nodes} nodes, {Ways} ways, {Relations} relations",
+                loadedNodes.Count, loadedWays.Count, loadedRelations.Count);
 
             var context = new GeoContext
             {
@@ -179,12 +199,12 @@ public static class OsmLoader
                 FilterAllRelations(context, allRelations!);
 
             if (useCache)
-                CacheProvider.Put(cacheName!, context);
+                _cache.Put(cacheName!, context);
 
             return context;
         });
 
-    public static GeoObjects LoadObjects(string pbfPath, GeoRequest request)
+    public GeoObjects LoadObjects(string pbfPath, GeoRequest request)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(request, nameof(request));
@@ -192,7 +212,7 @@ public static class OsmLoader
         return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
     }
 
-    public static GeoObjects LoadObjects(string pbfPath, string cacheName, GeoRequest request)
+    public GeoObjects LoadObjects(string pbfPath, string cacheName, GeoRequest request)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
@@ -201,13 +221,13 @@ public static class OsmLoader
         return new(Load(pbfPath, cacheName, request, loadAllRelations: false));
     }
 
-    private static GeoContext Load(string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations) =>
-        Logger.Info($"Load geo objects \"{pbfPath}\"", () =>
+    private GeoContext Load(string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations) =>
+        _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
 
-            if (useCache && CacheProvider.Has(cacheName!))
-                return CacheProvider.Get(cacheName!);
+            if (useCache && _cache.Has(cacheName!))
+                return _cache.Get(cacheName!);
 
             var requestNodeIds = request.NodeIds != null
                 ? new HashSet<long>(request.NodeIds)
@@ -356,20 +376,19 @@ public static class OsmLoader
                 FilterAllRelations(context, allRelations!);
 
             if (useCache)
-                CacheProvider.Put(cacheName!, context);
+                _cache.Put(cacheName!, context);
 
             return context;
         });
 
-    private static List<long> GetMissingIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
+    private List<long> GetMissingIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
     {
         var missingIds = requestIds.Where(i => !loaded.ContainsKey(i)).OrderBy(i => i).ToList();
-        var logMessage = $"{loaded.Count} {typeName} loaded";
 
         if (missingIds.Count == 0)
-            Logger.Info(logMessage);
+            _logger.LogInformation("{Count} {Type} loaded", loaded.Count, typeName);
         else
-            Logger.Warning($"{logMessage} ({missingIds.Count} missing)");
+            _logger.LogWarning("{Count} {Type} loaded ({MissingCount} missing)", loaded.Count, typeName, missingIds.Count);
 
         return missingIds;
     }
@@ -378,7 +397,7 @@ public static class OsmLoader
 
     #region Load complete objects
 
-    public static CompleteGeoObjects LoadCompleteObjects(
+    public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
@@ -388,7 +407,7 @@ public static class OsmLoader
         return LoadComplete(pbfPath, cacheName: null, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
     }
 
-    public static CompleteGeoObjects LoadCompleteObjects(
+    public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
@@ -399,7 +418,7 @@ public static class OsmLoader
         return LoadComplete(pbfPath, cacheName, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
     }
 
-    public static CompleteGeoObjects LoadCompleteObjects(
+    public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
@@ -409,7 +428,7 @@ public static class OsmLoader
         return LoadComplete(pbfPath, cacheName: null, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
     }
 
-    public static CompleteGeoObjects LoadCompleteObjects(
+    public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
@@ -420,20 +439,20 @@ public static class OsmLoader
         return LoadComplete(pbfPath, cacheName, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
     }
 
-    private static CompleteGeoObjects LoadComplete(
+    private CompleteGeoObjects LoadComplete(
         string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, int? stepLimit, bool loadAllRelations) =>
-        Logger.Info("Load complete geo objects" + (loadAllRelations ? "" : " (Low memory mode)"), () =>
+        _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (Low memory mode)"), () =>
         {
             var useCache = cacheName != null;
             GeoContext? context = null;
 
-            if (useCache && CacheProvider.Has(cacheName!))
+            if (useCache && _cache.Has(cacheName!))
             {
-                context = CacheProvider.Get(cacheName!);
+                context = _cache.Get(cacheName!);
                 return CompleteObjects(context);
             }
 
-            Logger.Info($"Step 1", () =>
+            _logger.Timed(LogLevel.Information, "Step 1", () =>
             {
                 var cacheFirstStepName = CacheStepName(cacheName, 1);
 
@@ -461,38 +480,36 @@ public static class OsmLoader
                         break;
                 }
 
-            Logger.Debug("Sort missing ids", () =>
+            _logger.Timed(LogLevel.Debug, "Sort missing ids", () =>
             {
                 context.MissingNodeIds = context.MissingNodeIds.Distinct().OrderBy(i => i).ToList();
                 context.MissingWayIds = context.MissingWayIds.Distinct().OrderBy(i => i).ToList();
                 context.MissingRelationIds = context.MissingRelationIds.Distinct().OrderBy(i => i).ToList();
             });
 
-            Logger.Info(
-                $"Loaded: {context.Nodes.Count} nodes, " +
-                $"{context.Ways.Count} ways, " +
-                $"{context.Relations.Count} relations");
+            _logger.LogInformation(
+                "Loaded: {Nodes} nodes, {Ways} ways, {Relations} relations",
+                context.Nodes.Count, context.Ways.Count, context.Relations.Count);
 
             if (context.MissingNodeIds.Count > 0 || context.MissingWayIds.Count > 0 || context.MissingRelationIds.Count > 0)
-                Logger.Warning(
-                    $"Missing: {context.MissingNodeIds.Count} nodes, " +
-                    $"{context.MissingWayIds.Count} ways, " +
-                    $"{context.MissingRelationIds.Count} relations");
+                _logger.LogWarning(
+                    "Missing: {Nodes} nodes, {Ways} ways, {Relations} relations",
+                    context.MissingNodeIds.Count, context.MissingWayIds.Count, context.MissingRelationIds.Count);
 
             if (useCache)
             {
-                CacheProvider.Put(cacheName!, context);
-                Logger.Info($"Delete {doneSteps} extra cache files");
+                _cache.Put(cacheName!, context);
+                _logger.LogInformation("Delete {Count} extra cache files", doneSteps);
 
                 for (var i = 1; i <= doneSteps; i++)
-                    CacheProvider.Delete(CacheStepName(cacheName!, i)!);
+                    _cache.Delete(CacheStepName(cacheName!, i)!);
             }
 
             return CompleteObjects(context);
         });
 
-    private static void FilterAllRelations(GeoContext context, Dictionary<long, RelationObject> allRelations) =>
-        Logger.Debug("Filter all relations", () =>
+    private void FilterAllRelations(GeoContext context, Dictionary<long, RelationObject> allRelations) =>
+        _logger.Timed(LogLevel.Debug, "Filter all relations", () =>
         {
             var relations = context.Relations;
             var missingRelationIds = new HashSet<long>(context.MissingRelationIds);
@@ -526,22 +543,22 @@ public static class OsmLoader
                 proceedRelationId(memberRelationId);
         });
 
-    private static bool LoadStep(string pbfPath, string? cacheName, GeoContext context, int step) =>
-        Logger.Info($"Step {step}", () =>
+    private bool LoadStep(string pbfPath, string? cacheName, GeoContext context, int step) =>
+        _logger.Timed(LogLevel.Information, $"Step {step}", () =>
         {
             var useCache = cacheName != null;
             var cacheStepName = CacheStepName(cacheName, step);
             GeoContext newContext;
 
-            if (useCache && CacheProvider.Has(cacheStepName!))
-                newContext = CacheProvider.Get(cacheStepName!);
+            if (useCache && _cache.Has(cacheStepName!))
+                newContext = _cache.Get(cacheStepName!);
             else
             {
                 List<long>? needNodeIds = null;
                 List<long>? needWayIds = null;
                 List<long>? needRelIds = null;
 
-                Logger.Debug("Calculate request", () =>
+                _logger.Timed(LogLevel.Debug, "Calculate request", () =>
                 {
                     var nodes = context.Nodes;
                     var ways = context.Ways;
@@ -571,7 +588,7 @@ public static class OsmLoader
 
                 if (needNodeIds!.Count == 0 && needWayIds!.Count == 0 && needRelIds!.Count == 0)
                 {
-                    Logger.Info("No load needed");
+                    _logger.LogInformation("No load needed");
                     return false;
                 }
 
@@ -579,7 +596,7 @@ public static class OsmLoader
                 newContext = Load(pbfPath, cacheStepName, newRequest, loadAllRelations: false);
             }
 
-            Logger.Debug("Merge data", () =>
+            _logger.Timed(LogLevel.Debug, "Merge data", () =>
             {
                 foreach (var idAndNode in newContext.Nodes)
                     context.Nodes.Add(idAndNode.Key, idAndNode.Value);
@@ -598,8 +615,8 @@ public static class OsmLoader
             return true;
         });
 
-    private static CompleteGeoObjects CompleteObjects(GeoContext context) =>
-        Logger.Info("Build complete objects", () =>
+    private CompleteGeoObjects CompleteObjects(GeoContext context) =>
+        _logger.Timed(LogLevel.Information, "Build complete objects", () =>
         {
             var allNodes = context.Nodes;
             var allWays = context.Ways;
