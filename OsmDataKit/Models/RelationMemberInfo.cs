@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit;
 
+using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 
@@ -27,6 +28,8 @@ public class RelationMemberInfo
 
     public RelationMemberInfo(RelationMember member)
     {
+        Guard.NotNull(member, nameof(member));
+
         Type = member.Type;
         Id = member.Id;
 

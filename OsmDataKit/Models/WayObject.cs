@@ -2,7 +2,6 @@
 
 using OsmDataKit.Internal;
 using OsmSharp;
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -23,11 +22,8 @@ public class WayObject : GeoObject
         long id, IReadOnlyList<NodeObject> nodes, Dictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        if (nodes == null)
-            throw new ArgumentNullException(nameof(nodes));
-
-        if (nodes.Count == 0)
-            throw new ArgumentException(nameof(nodes));
+        Guard.NotNull(nodes, nameof(nodes));
+        Guard.NotEmpty(nodes.Count, nameof(nodes));
 
         Nodes = nodes;
     }
@@ -36,13 +32,12 @@ public class WayObject : GeoObject
         long id, IReadOnlyList<long> nodeIds, Dictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        if (nodeIds == null)
-            throw new ArgumentNullException(nameof(nodeIds));
+        Guard.NotNull(nodeIds, nameof(nodeIds));
 
         MissedNodeIds = nodeIds;
     }
 
-    public WayObject(Way way) : base(way)
+    public WayObject(Way way) : base(Guard.NotNull(way, nameof(way)))
     {
         MissedNodeIds = way.Nodes;
     }
@@ -51,7 +46,7 @@ public class WayObject : GeoObject
     {
         Debug.Assert(Nodes == null);
 
-        Nodes = nodes ?? throw new ArgumentNullException(nameof(nodes));
+        Nodes = nodes;
 
         if (nodes.Count == MissedNodeIds!.Count)
         {

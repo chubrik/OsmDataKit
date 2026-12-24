@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit.Logging;
 
+using OsmDataKit.Internal;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -37,6 +38,7 @@ public static class Logger
     private static void Handle(
         string message, Action action, ConsoleColor? color = null, ConsoleColor? endColor = null)
     {
+        Guard.NotNull(action, nameof(action));
         Begin(message, color);
 
         try
@@ -55,6 +57,7 @@ public static class Logger
     private static T Handle<T>(
         string message, Func<T> action, ConsoleColor? color = null, ConsoleColor? endColor = null)
     {
+        Guard.NotNull(action, nameof(action));
         Begin(message, color);
         T result;
 

@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit;
 
+using OsmDataKit.Internal;
 using System;
 using System.Collections.Generic;
 
@@ -7,8 +8,7 @@ public static class LocationExtensions
 {
     public static Location CenterLocation(this IEnumerable<Location> locations)
     {
-        if (locations == null)
-            throw new ArgumentNullException(nameof(locations));
+        Guard.NotNull(locations, nameof(locations));
 
         var minLat = float.NaN;
         var maxLat = float.NaN;
@@ -38,7 +38,7 @@ public static class LocationExtensions
         }
 
         if (float.IsNaN(minLat))
-            throw new ArgumentException(nameof(locations));
+            throw new ArgumentException("The collection cannot be empty.", nameof(locations));
 
         return new Location((minLat + maxLat) / 2, (minLng + maxLng) / 2);
     }

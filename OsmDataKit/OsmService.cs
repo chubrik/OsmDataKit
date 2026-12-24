@@ -15,12 +15,12 @@ public static class OsmService
 
     #region Validate
 
-    public static void ValidateSource(string pbfPath) =>
+    public static void ValidateSource(string pbfPath)
+    {
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+
         Logger.Info($"Validate OSM source \"{pbfPath}\"", () =>
         {
-            if (pbfPath == null)
-                throw new ArgumentNullException(nameof(pbfPath));
-
             var previousType = OsmGeoType.Node;
             long? previousId = 0;
             long thisCount = 0;
@@ -93,18 +93,25 @@ public static class OsmService
             if (relNoRoleCount > 0)
                 Logger.Warning($"{relNoRoleCount} relation members has no role");
         });
+    }
 
     #endregion
 
     #region Load objects
 
-    public static GeoObjectSet LoadObjects(string pbfPath, Func<OsmGeo, bool> filter) =>
-        new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
+    public static GeoObjectSet LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
+    {
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNull(filter, nameof(filter));
+
+        return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
+    }
 
     public static GeoObjectSet LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
     {
-        if (string.IsNullOrWhiteSpace(cacheName))
-            throw new ArgumentNullException(nameof(cacheName));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
+        Guard.NotNull(filter, nameof(filter));
 
         return new(Load(pbfPath, cacheName, filter, loadAllRelations: false));
     }
@@ -112,12 +119,6 @@ public static class OsmService
     private static GeoContext Load(string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations) =>
         Logger.Info($"Load geo objects \"{pbfPath}\"", () =>
         {
-            if (pbfPath == null)
-                throw new ArgumentNullException(nameof(pbfPath));
-
-            if (filter == null)
-                throw new ArgumentNullException(nameof(filter));
-
             var useCache = cacheName != null;
 
             if (useCache && CacheProvider.Has(cacheName!))
@@ -183,26 +184,26 @@ public static class OsmService
             return context;
         });
 
-    public static GeoObjectSet LoadObjects(string pbfPath, GeoRequest request) =>
-        new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
+    public static GeoObjectSet LoadObjects(string pbfPath, GeoRequest request)
+    {
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNull(request, nameof(request));
+
+        return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
+    }
 
     public static GeoObjectSet LoadObjects(string pbfPath, string cacheName, GeoRequest request)
     {
-        if (string.IsNullOrWhiteSpace(cacheName))
-            throw new ArgumentNullException(nameof(cacheName));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
+        Guard.NotNull(request, nameof(request));
 
-        return new GeoObjectSet(Load(pbfPath, cacheName, request, loadAllRelations: false));
+        return new(Load(pbfPath, cacheName, request, loadAllRelations: false));
     }
 
     private static GeoContext Load(string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations) =>
         Logger.Info($"Load geo objects \"{pbfPath}\"", () =>
         {
-            if (pbfPath == null)
-                throw new ArgumentNullException(nameof(pbfPath));
-
-            if (request == null)
-                throw new ArgumentNullException(nameof(request));
-
             var useCache = cacheName != null;
 
             if (useCache && CacheProvider.Has(cacheName!))
@@ -380,8 +381,9 @@ public static class OsmService
     public static CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
     {
-        if (request == null)
-            throw new ArgumentNullException(nameof(request));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNull(request, nameof(request));
+        Guard.Positive(stepLimit, nameof(stepLimit));
 
         return LoadComplete(pbfPath, cacheName: null, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
     }
@@ -389,11 +391,10 @@ public static class OsmService
     public static CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
     {
-        if (string.IsNullOrWhiteSpace(cacheName))
-            throw new ArgumentNullException(nameof(cacheName));
-
-        if (request == null)
-            throw new ArgumentNullException(nameof(request));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
+        Guard.NotNull(request, nameof(request));
+        Guard.Positive(stepLimit, nameof(stepLimit));
 
         return LoadComplete(pbfPath, cacheName, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
     }
@@ -401,8 +402,9 @@ public static class OsmService
     public static CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
     {
-        if (filter == null)
-            throw new ArgumentNullException(nameof(filter));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNull(filter, nameof(filter));
+        Guard.Positive(stepLimit, nameof(stepLimit));
 
         return LoadComplete(pbfPath, cacheName: null, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
     }
@@ -410,11 +412,10 @@ public static class OsmService
     public static CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
     {
-        if (string.IsNullOrWhiteSpace(cacheName))
-            throw new ArgumentNullException(nameof(cacheName));
-
-        if (filter == null)
-            throw new ArgumentNullException(nameof(filter));
+        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
+        Guard.NotNull(filter, nameof(filter));
+        Guard.Positive(stepLimit, nameof(stepLimit));
 
         return LoadComplete(pbfPath, cacheName, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
     }
@@ -423,12 +424,6 @@ public static class OsmService
         string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, int? stepLimit, bool loadAllRelations) =>
         Logger.Info("Load complete geo objects" + (loadAllRelations ? "" : " (Low memory mode)"), () =>
         {
-            if (pbfPath == null)
-                throw new ArgumentNullException(nameof(pbfPath));
-
-            if (stepLimit <= 0)
-                throw new ArgumentOutOfRangeException(nameof(stepLimit));
-
             var useCache = cacheName != null;
             GeoContext? context = null;
 

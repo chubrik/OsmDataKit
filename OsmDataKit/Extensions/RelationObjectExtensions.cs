@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit;
 
+using OsmDataKit.Internal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +9,8 @@ public static class RelationObjectExtensions
 {
     public static IEnumerable<NodeObject> AllChildNodes(this RelationObject relation)
     {
+        Guard.NotNull(relation, nameof(relation));
+
         if (relation.Members == null)
             throw new InvalidOperationException();
 
@@ -18,6 +21,8 @@ public static class RelationObjectExtensions
 
     public static IEnumerable<WayObject> AllChildWays(this RelationObject relation)
     {
+        Guard.NotNull(relation, nameof(relation));
+
         if (relation.Members == null)
             throw new InvalidOperationException();
 
@@ -28,6 +33,8 @@ public static class RelationObjectExtensions
 
     public static IEnumerable<RelationObject> AllChildRelations(this RelationObject relation)
     {
+        Guard.NotNull(relation, nameof(relation));
+
         if (relation.Members == null)
             throw new InvalidOperationException();
 
@@ -38,8 +45,9 @@ public static class RelationObjectExtensions
     }
 
     public static bool IsComplete(this RelationObject relation) =>
-        relation.SelfAndDescendants()
-                .All(i => i.MissedMembers == null && i.Members!.Ways().All(j => j.IsComplete));
+        Guard.NotNull(relation, nameof(relation))
+             .SelfAndDescendants()
+             .All(i => i.MissedMembers == null && i.Members!.Ways().All(j => j.IsComplete));
 
     internal static IEnumerable<RelationObject> SelfAndDescendants(this RelationObject relation) =>
         new[] { relation }.SelfAndDescendants();

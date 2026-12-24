@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit;
 
+using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 
@@ -17,7 +18,7 @@ public class RelationMemberObject
 
     public RelationMemberObject(GeoObject geo, string? role)
     {
-        Geo = geo ?? throw new ArgumentNullException(nameof(geo));
+        Geo = Guard.NotNull(geo, nameof(geo));
         Role = role;
     }
 

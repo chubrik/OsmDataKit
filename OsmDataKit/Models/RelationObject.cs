@@ -2,7 +2,6 @@
 
 using OsmDataKit.Internal;
 using OsmSharp;
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -21,11 +20,8 @@ public class RelationObject : GeoObject
         long id, IReadOnlyList<RelationMemberObject> members, Dictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        if (members == null)
-            throw new ArgumentNullException(nameof(members));
-
-        if (members.Count == 0)
-            throw new ArgumentException(nameof(members));
+        Guard.NotNull(members, nameof(members));
+        Guard.NotEmpty(members.Count, nameof(members));
 
         Members = members;
     }
@@ -34,13 +30,12 @@ public class RelationObject : GeoObject
         long id, IReadOnlyList<RelationMemberInfo> memberInfos, Dictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        if (memberInfos == null)
-            throw new ArgumentNullException(nameof(memberInfos));
+        Guard.NotNull(memberInfos, nameof(memberInfos));
 
         MissedMembers = memberInfos;
     }
 
-    public RelationObject(Relation relation) : base(relation)
+    public RelationObject(Relation relation) : base(Guard.NotNull(relation, nameof(relation)))
     {
         MissedMembers = relation.Members.Select(i => new RelationMemberInfo(i)).ToList();
     }
@@ -49,7 +44,7 @@ public class RelationObject : GeoObject
     {
         Debug.Assert(Members == null);
 
-        Members = members ?? throw new ArgumentNullException(nameof(members));
+        Members = members;
 
         if (members.Count == MissedMembers!.Count)
         {

@@ -29,9 +29,6 @@ internal static class CacheProvider
 
         return Logger.Info($"Read cache file \"{path}\"", () =>
         {
-            if (path == null)
-                throw new ArgumentNullException(nameof(path));
-
             using var stream = File.OpenRead(path);
             var context = JsonSerializer.Deserialize<GeoContext>(stream, _options);
 
@@ -49,12 +46,6 @@ internal static class CacheProvider
 
         Logger.Info($"Write cache file \"{path}\"", () =>
         {
-            if (path == null)
-                throw new ArgumentNullException(nameof(path));
-
-            if (context == null)
-                throw new ArgumentNullException(nameof(context));
-
             var dirPath = Path.GetFullPath(path + @"\..");
 
             if (!Directory.Exists(dirPath))

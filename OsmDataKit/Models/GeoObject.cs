@@ -1,5 +1,6 @@
 ﻿namespace OsmDataKit;
 
+using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,8 @@ public abstract class GeoObject
 
     protected GeoObject(OsmGeo osmGeo)
     {
+        Guard.NotNull(osmGeo, nameof(osmGeo));
+
         Id = osmGeo.Id!.Value;
 
         if (osmGeo.Tags.Count > 0)
