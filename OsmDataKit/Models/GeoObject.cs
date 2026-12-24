@@ -4,6 +4,7 @@ using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 public abstract class GeoObject
@@ -12,17 +13,21 @@ public abstract class GeoObject
 
     public long Id { get; }
 
-    public Dictionary<string, string>? Tags { get; set; }
+    public IReadOnlyDictionary<string, string> Tags { get; private set; }
 
     public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
 
-    protected GeoObject(long id, Dictionary<string, string>? tags)
+    // Most objects have no tags, so all of them share a single empty instance
+    private static readonly IReadOnlyDictionary<string, string> _noTags =
+        new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(0));
+
+    protected GeoObject(long id, IReadOnlyDictionary<string, string>? tags)
     {
         if (id <= 0)
             throw new ArgumentOutOfRangeException(nameof(id));
 
         Id = id;
-        Tags = tags?.Count > 0 ? tags : null;
+        Tags = tags?.Count > 0 ? tags : _noTags;
     }
 
     protected GeoObject(OsmGeo osmGeo)
@@ -31,8 +36,27 @@ public abstract class GeoObject
 
         Id = osmGeo.Id!.Value;
 
-        if (osmGeo.Tags.Count > 0)
-            Tags = osmGeo.Tags.ToDictionary(i => i.Key, i => i.Value);
+        Tags = osmGeo.Tags?.Count > 0
+            ? osmGeo.Tags.ToDictionary(i => i.Key, i => i.Value)
+            : _noTags;
+    }
+
+    public void SetTag(string key, string value)
+    {
+        Guard.NotNull(key, nameof(key));
+        Guard.NotNull(value, nameof(value));
+
+        if (Tags is not Dictionary<string, string> tags)
+        {
+            tags = new Dictionary<string, string>(Tags.Count + 1);
+
+            foreach (var pair in Tags)
+                tags.Add(pair.Key, pair.Value);
+
+            Tags = tags;
+        }
+
+        tags[key] = value;
     }
 
     private static readonly string[] _nameTags = new[] { "name:en", "int_name", "name", "name:ru" };
@@ -42,10 +66,9 @@ public abstract class GeoObject
         {
             var attr = geo.Type.ToString()[0] + geo.Id.ToString();
 
-            if (geo.Tags != null)
-                foreach (var nameTag in _nameTags)
-                    if (geo.Tags.TryGetValue(nameTag, out var name) && !string.IsNullOrWhiteSpace(name))
-                        return attr + " - " + name.Trim();
+            foreach (var nameTag in _nameTags)
+                if (geo.Tags.TryGetValue(nameTag, out var name) && !string.IsNullOrWhiteSpace(name))
+                    return attr + " - " + name.Trim();
 
             return attr;
         };

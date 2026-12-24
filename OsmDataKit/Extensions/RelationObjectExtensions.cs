@@ -11,11 +11,8 @@ public static class RelationObjectExtensions
     {
         Guard.NotNull(relation, nameof(relation));
 
-        if (relation.Members == null)
-            throw new InvalidOperationException();
-
         return relation.SelfAndDescendants()
-                       .SelectMany(i => i.Members!.Nodes().Concat(i.Members!.Ways().SelectMany(j => j.Nodes!)))
+                       .SelectMany(i => i.Members.Nodes().Concat(i.Members.Ways().SelectMany(j => j.Nodes)))
                        .Distinct();
     }
 
@@ -23,11 +20,8 @@ public static class RelationObjectExtensions
     {
         Guard.NotNull(relation, nameof(relation));
 
-        if (relation.Members == null)
-            throw new InvalidOperationException();
-
         return relation.SelfAndDescendants()
-                       .SelectMany(i => i.Members!.Ways())
+                       .SelectMany(i => i.Members.Ways())
                        .Distinct();
     }
 
@@ -35,11 +29,8 @@ public static class RelationObjectExtensions
     {
         Guard.NotNull(relation, nameof(relation));
 
-        if (relation.Members == null)
-            throw new InvalidOperationException();
-
         return relation.SelfAndDescendants()
-                       .SelectMany(i => i.Members!.Relations())
+                       .SelectMany(i => i.Members.Relations())
                        .Where(i => i != relation)
                        .Distinct();
     }
@@ -47,7 +38,7 @@ public static class RelationObjectExtensions
     public static bool IsComplete(this RelationObject relation) =>
         Guard.NotNull(relation, nameof(relation))
              .SelfAndDescendants()
-             .All(i => i.MissedMembers == null && i.Members!.Ways().All(j => j.IsComplete));
+             .All(i => i.MissedMembers.Count == 0 && i.Members.Ways().All(j => j.IsComplete));
 
     internal static IEnumerable<RelationObject> SelfAndDescendants(this RelationObject relation) =>
         new[] { relation }.SelfAndDescendants();
@@ -66,9 +57,6 @@ public static class RelationObjectExtensions
                 continue;
 
             yield return relation;
-
-            if (relation.Members == null)
-                throw new InvalidOperationException();
 
             foreach (var child in relation.Members.Relations().Reverse())
                 stack.Push(child);

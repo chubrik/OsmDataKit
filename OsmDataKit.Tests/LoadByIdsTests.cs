@@ -65,6 +65,6 @@ public class LoadByIdsTests
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissedNodeIds.ToArray());
         Assert.AreEqual(0, geos.MissedWayIds.Count);
-        Assert.AreEqual(10, geos.RootRelations.Single().Members!.Ways().Single().Id);
+        Assert.AreEqual(10, geos.RootRelations.Single().Members.Ways().Single().Id);
     }
 }

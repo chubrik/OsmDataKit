@@ -607,7 +607,7 @@ public static class OsmService
 
             foreach (var way in allWays.Values)
             {
-                var nodeIds = way.MissedNodeIds!;
+                var nodeIds = way.MissedNodeIds;
                 var wayNodes = new NodeObject[nodeIds.Count];
                 var count = 0;
 
@@ -623,7 +623,7 @@ public static class OsmService
 
             foreach (var relation in allRelations.Values)
             {
-                var members = new List<RelationMemberObject>(relation.MissedMembers!.Count);
+                var members = new List<RelationMemberObject>(relation.MissedMembers.Count);
 
                 foreach (var memberInfo in relation.MissedMembers)
                     switch (memberInfo.Type)
@@ -657,10 +657,10 @@ public static class OsmService
             }
 
             var waysNodeIds = allWays.Values.SelectMany(i => i.Nodes).Select(i => i.Id);
-            var relationsNodeIds = allRelations.Values.SelectMany(i => i.Members!.Nodes()).Select(i => i.Id);
+            var relationsNodeIds = allRelations.Values.SelectMany(i => i.Members.Nodes()).Select(i => i.Id);
             var childNodeIds = new HashSet<long>(waysNodeIds.Concat(relationsNodeIds));
-            var childWayIds = new HashSet<long>(allRelations.Values.SelectMany(i => i.Members!.Ways()).Select(i => i.Id));
-            var childRelationIds = new HashSet<long>(allRelations.Values.SelectMany(i => i.Members!.Relations()).Select(i => i.Id));
+            var childWayIds = new HashSet<long>(allRelations.Values.SelectMany(i => i.Members.Ways()).Select(i => i.Id));
+            var childRelationIds = new HashSet<long>(allRelations.Values.SelectMany(i => i.Members.Relations()).Select(i => i.Id));
 
             var rootNodes = allNodes.Values.Where(i => !childNodeIds.Contains(i.Id)).ToList();
             var rootWays = allWays.Values.Where(i => !childWayIds.Contains(i.Id)).ToList();

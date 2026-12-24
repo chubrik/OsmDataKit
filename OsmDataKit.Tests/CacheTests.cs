@@ -92,14 +92,14 @@ public class CacheTests
         var node = geos.Nodes.Single();
         var way = geos.Ways.Single();
         var relation = geos.Relations.Single();
-        var member = relation.MissedMembers!.Single();
+        var member = relation.MissedMembers.Single();
 
         Assert.AreEqual(1, node.Id);
         Assert.AreEqual(1.5f, node.Latitude, 0.00001f);
         Assert.AreEqual(-2.5f, node.Longitude, 0.00001f);
-        Assert.AreEqual("\u041c\u0438\u043d\u0441\u043a \"1\"", node.Tags!["name"]);
+        Assert.AreEqual("\u041c\u0438\u043d\u0441\u043a \"1\"", node.Tags["name"]);
         Assert.AreEqual(10, way.Id);
-        CollectionAssert.AreEqual(new long[] { 1, 2 }, way.MissedNodeIds!.ToArray());
+        CollectionAssert.AreEqual(new long[] { 1, 2 }, way.MissedNodeIds.ToArray());
         Assert.AreEqual(20, relation.Id);
         Assert.AreEqual(OsmGeoType.Way, member.Type);
         Assert.AreEqual(10, member.Id);

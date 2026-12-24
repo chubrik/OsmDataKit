@@ -114,7 +114,7 @@ internal class RelationObjectConverter : GeoObjectConverter<RelationObject>
         writer.WritePropertyName(_membersPropName);
         writer.WriteStartArray();
 
-        foreach (var member in value.MissedMembers!)
+        foreach (var member in value.MissedMembers)
         {
             writer.WriteStartObject();
             writer.WriteNumber(_memberTypePropName, (int)member.Type);

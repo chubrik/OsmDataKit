@@ -2,6 +2,7 @@
 
 using OsmDataKit.Internal;
 using OsmSharp;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -12,14 +13,14 @@ public class WayObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Way;
 
-    public IReadOnlyList<NodeObject>? Nodes { get; private set; }
+    public IReadOnlyList<NodeObject> Nodes { get; private set; } = Array.Empty<NodeObject>();
 
-    public IReadOnlyList<long>? MissedNodeIds { get; private set; }
+    public IReadOnlyList<long> MissedNodeIds { get; private set; } = Array.Empty<long>();
 
-    public bool IsComplete => MissedNodeIds == null;
+    public bool IsComplete => MissedNodeIds.Count == 0;
 
     public WayObject(
-        long id, IReadOnlyList<NodeObject> nodes, Dictionary<string, string>? tags = null)
+        long id, IReadOnlyList<NodeObject> nodes, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
         Guard.NotNull(nodes, nameof(nodes));
@@ -29,7 +30,7 @@ public class WayObject : GeoObject
     }
 
     public WayObject(
-        long id, IReadOnlyList<long> nodeIds, Dictionary<string, string>? tags = null)
+        long id, IReadOnlyList<long> nodeIds, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
         Guard.NotNull(nodeIds, nameof(nodeIds));
@@ -44,13 +45,13 @@ public class WayObject : GeoObject
 
     internal void FillNodes(IReadOnlyList<NodeObject> nodes)
     {
-        Debug.Assert(Nodes == null);
+        Debug.Assert(Nodes.Count == 0);
 
         Nodes = nodes;
 
-        if (nodes.Count == MissedNodeIds!.Count)
+        if (nodes.Count == MissedNodeIds.Count)
         {
-            MissedNodeIds = null;
+            MissedNodeIds = Array.Empty<long>();
             return;
         }
 
@@ -59,6 +60,6 @@ public class WayObject : GeoObject
         foreach (var node in nodes)
             missedSet.Remove(node.Id);
 
-        MissedNodeIds = missedSet.Count > 0 ? missedSet.ToList() : null;
+        MissedNodeIds = missedSet.ToList();
     }
 }

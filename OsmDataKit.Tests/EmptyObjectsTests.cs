@@ -42,7 +42,7 @@ public class EmptyObjectsTests
             var relation = geos.Relations.Single();
 
             Assert.AreEqual(20, relation.Id);
-            Assert.AreEqual(0, relation.MissedMembers!.Count);
+            Assert.AreEqual(0, relation.MissedMembers.Count);
         }
     }
 
@@ -57,7 +57,7 @@ public class EmptyObjectsTests
             var way = geos.Ways.Single();
 
             Assert.AreEqual(10, way.Id);
-            Assert.AreEqual(0, way.MissedNodeIds!.Count);
+            Assert.AreEqual(0, way.MissedNodeIds.Count);
         }
     }
 
@@ -72,8 +72,8 @@ public class EmptyObjectsTests
             var way = geos.RootWays.Single();
             var relation = geos.RootRelations.Single();
 
-            Assert.AreEqual(0, way.Nodes!.Count);
-            Assert.AreEqual(0, relation.Members!.Count);
+            Assert.AreEqual(0, way.Nodes.Count);
+            Assert.AreEqual(0, relation.Members.Count);
             Assert.IsTrue(way.IsComplete);
             Assert.IsTrue(relation.IsComplete());
         }

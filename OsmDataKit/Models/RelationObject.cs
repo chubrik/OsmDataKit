@@ -2,6 +2,7 @@
 
 using OsmDataKit.Internal;
 using OsmSharp;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -12,12 +13,12 @@ public class RelationObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Relation;
 
-    public IReadOnlyList<RelationMemberObject>? Members { get; private set; }
+    public IReadOnlyList<RelationMemberObject> Members { get; private set; } = Array.Empty<RelationMemberObject>();
 
-    public IReadOnlyList<RelationMemberInfo>? MissedMembers { get; private set; }
+    public IReadOnlyList<RelationMemberInfo> MissedMembers { get; private set; } = Array.Empty<RelationMemberInfo>();
 
     public RelationObject(
-        long id, IReadOnlyList<RelationMemberObject> members, Dictionary<string, string>? tags = null)
+        long id, IReadOnlyList<RelationMemberObject> members, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
         Guard.NotNull(members, nameof(members));
@@ -27,7 +28,7 @@ public class RelationObject : GeoObject
     }
 
     public RelationObject(
-        long id, IReadOnlyList<RelationMemberInfo> memberInfos, Dictionary<string, string>? tags = null)
+        long id, IReadOnlyList<RelationMemberInfo> memberInfos, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
         Guard.NotNull(memberInfos, nameof(memberInfos));
@@ -42,13 +43,13 @@ public class RelationObject : GeoObject
 
     internal void FillMembers(IReadOnlyList<RelationMemberObject> members)
     {
-        Debug.Assert(Members == null);
+        Debug.Assert(Members.Count == 0);
 
         Members = members;
 
-        if (members.Count == MissedMembers!.Count)
+        if (members.Count == MissedMembers.Count)
         {
-            MissedMembers = null;
+            MissedMembers = Array.Empty<RelationMemberInfo>();
             return;
         }
 
@@ -61,6 +62,6 @@ public class RelationObject : GeoObject
         foreach (var member in members)
             missedDict.Remove((member.Role, member.Type, member.Id));
 
-        MissedMembers = missedDict.Count > 0 ? missedDict.Values.ToList() : null;
+        MissedMembers = missedDict.Values.ToList();
     }
 }

@@ -46,7 +46,7 @@ internal abstract class GeoObjectConverter<T> : JsonConverter<T> where T : GeoOb
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void WriteTagsJson(Utf8JsonWriter writer, T value)
     {
-        if (value.Tags?.Count > 0)
+        if (value.Tags.Count > 0)
         {
             writer.WritePropertyName(TagsPropName);
             writer.WriteStartObject();

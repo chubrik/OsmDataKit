@@ -28,7 +28,7 @@ public struct Location
 
     #region Equals
 
-    public override bool Equals(object obj) =>
+    public override bool Equals(object? obj) =>
         obj is Location objLocation &&
         Latitude == objLocation.Latitude &&
         Longitude == objLocation.Longitude;
