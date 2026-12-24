@@ -35,11 +35,6 @@ public static class RelationObjectExtensions
                        .Distinct();
     }
 
-    public static bool IsComplete(this RelationObject relation) =>
-        Guard.NotNull(relation, nameof(relation))
-             .SelfAndDescendants()
-             .All(i => i.MissedMembers.Count == 0 && i.Members.Ways().All(j => j.IsComplete));
-
     internal static IEnumerable<RelationObject> SelfAndDescendants(this RelationObject relation) =>
         new[] { relation }.SelfAndDescendants();
 

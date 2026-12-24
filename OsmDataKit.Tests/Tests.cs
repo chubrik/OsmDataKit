@@ -10,7 +10,7 @@ public class Tests : TestsBase
     [TestMethod]
     public void ValidatePbf()
     {
-        OsmService.ValidateSource(PbfPath);
+        OsmLoader.ValidateSource(PbfPath);
     }
 
     [TestMethod]
@@ -18,13 +18,13 @@ public class Tests : TestsBase
     {
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmService.LoadObjects(PbfPath, "Places", i => i.Tags.ContainsKey("place"));
+            var geos = OsmLoader.LoadObjects(PbfPath, "Places", i => i.Tags.ContainsKey("place"));
             Assert.IsTrue(geos.Nodes.Count > 100);
             Assert.IsTrue(geos.Ways.Count > 5000);
             Assert.IsTrue(geos.Relations.Count > 1000);
-            Assert.IsTrue(geos.MissedNodeIds.Count == 0);
-            Assert.IsTrue(geos.MissedWayIds.Count == 0);
-            Assert.IsTrue(geos.MissedRelationIds.Count == 0);
+            Assert.IsTrue(geos.MissingNodeIds.Count == 0);
+            Assert.IsTrue(geos.MissingWayIds.Count == 0);
+            Assert.IsTrue(geos.MissingRelationIds.Count == 0);
         }
     }
 
@@ -36,14 +36,14 @@ public class Tests : TestsBase
         long relationId = 2969204;
 
         var request = new GeoRequest { RelationIds = new[] { relationId } };
-        var completeGeos = OsmService.LoadCompleteObjects(PbfPath, cacheName: title, request);
+        var completeGeos = OsmLoader.LoadCompleteObjects(PbfPath, cacheName: title, request);
 
         Assert.IsTrue(completeGeos.RootNodes.Count == 0);
         Assert.IsTrue(completeGeos.RootWays.Count == 0);
         Assert.IsTrue(completeGeos.RootRelations.Count == 1);
-        Assert.IsTrue(completeGeos.MissedNodeIds.Count == 0);
-        Assert.IsTrue(completeGeos.MissedWayIds.Count == 0);
-        Assert.IsTrue(completeGeos.MissedRelationIds.Count == 0);
+        Assert.IsTrue(completeGeos.MissingNodeIds.Count == 0);
+        Assert.IsTrue(completeGeos.MissingWayIds.Count == 0);
+        Assert.IsTrue(completeGeos.MissingRelationIds.Count == 0);
 
         var relation = completeGeos.RootRelations.Single();
 
@@ -52,6 +52,6 @@ public class Tests : TestsBase
         Assert.IsTrue(relation.Tags["type"] == "multipolygon");
         Assert.IsTrue(relation.Tags["place"] == "island");
         Assert.IsTrue(relation.Members.Count > 100);
-        Assert.IsTrue(relation.IsComplete());
+        Assert.IsTrue(relation.IsFullyLoaded());
     }
 }

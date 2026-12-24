@@ -16,6 +16,8 @@ public class NodeObject : GeoObject
 
     public float Longitude => Location.Longitude;
 
+    public override bool IsFullyLoaded() => true;
+
     public NodeObject(
         long id, double latitude, double longitude, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)

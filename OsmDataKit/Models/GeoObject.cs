@@ -17,6 +17,8 @@ public abstract class GeoObject
 
     public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
 
+    public abstract bool IsFullyLoaded();
+
     // Most objects have no tags, so all of them share a single empty instance
     private static readonly IReadOnlyDictionary<string, string> _noTags =
         new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(0));

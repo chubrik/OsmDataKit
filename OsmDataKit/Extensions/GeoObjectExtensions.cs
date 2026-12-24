@@ -14,13 +14,4 @@ public static class GeoObjectExtensions
             RelationObject relation => relation.AllChildNodes().Select(i => i.Location).CenterLocation(),
             _ => throw new InvalidOperationException(),
         };
-
-    public static bool IsComplete(this GeoObject geo) =>
-        Guard.NotNull(geo, nameof(geo)) switch
-        {
-            NodeObject _ => true,
-            WayObject way => way.IsComplete,
-            RelationObject relation => relation.IsComplete(),
-            _ => throw new InvalidOperationException(),
-        };
 }

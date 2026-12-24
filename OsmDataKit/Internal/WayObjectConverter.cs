@@ -68,7 +68,7 @@ internal class WayObjectConverter : GeoObjectConverter<WayObject>
         writer.WritePropertyName(_nodeIdsPropName);
         writer.WriteStartArray();
 
-        foreach (var nodeId in value.MissedNodeIds)
+        foreach (var nodeId in value.MissingNodeIds)
             writer.WriteNumberValue(nodeId);
 
         writer.WriteEndArray();

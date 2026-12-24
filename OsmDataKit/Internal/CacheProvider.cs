@@ -86,9 +86,9 @@ internal static class CacheProvider
         WriteArray(writer, "Nodes", context.Nodes.Values, i => _nodeConverter.Write(writer, i, _options));
         WriteArray(writer, "Ways", context.Ways.Values, i => _wayConverter.Write(writer, i, _options));
         WriteArray(writer, "Relations", context.Relations.Values, i => _relationConverter.Write(writer, i, _options));
-        WriteArray(writer, "MissedNodeIds", context.MissedNodeIds, writer.WriteNumberValue);
-        WriteArray(writer, "MissedWayIds", context.MissedWayIds, writer.WriteNumberValue);
-        WriteArray(writer, "MissedRelationIds", context.MissedRelationIds, writer.WriteNumberValue);
+        WriteArray(writer, "MissingNodeIds", context.MissingNodeIds, writer.WriteNumberValue);
+        WriteArray(writer, "MissingWayIds", context.MissingWayIds, writer.WriteNumberValue);
+        WriteArray(writer, "MissingRelationIds", context.MissingRelationIds, writer.WriteNumberValue);
         writer.WriteEndObject();
     }
 
@@ -108,5 +108,5 @@ internal static class CacheProvider
     }
 
     private static string CachePath(string cacheName) =>
-        @$"{OsmService.CacheDirectory}\{cacheName}.json";
+        @$"{OsmLoader.CacheDirectory}\{cacheName}.json";
 }

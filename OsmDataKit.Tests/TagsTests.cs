@@ -85,7 +85,7 @@ public class TagsTests
 
         try
         {
-            return OsmService.LoadObjects(pbfPath, _ => true).Nodes.Single();
+            return OsmLoader.LoadObjects(pbfPath, _ => true).Nodes.Single();
         }
         finally
         {

@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-public static class OsmService
+public static class OsmLoader
 {
     public static string CacheDirectory { get; set; } = "$osm-cache";
 
@@ -99,7 +99,7 @@ public static class OsmService
 
     #region Load objects
 
-    public static GeoObjectSet LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
+    public static GeoObjects LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(filter, nameof(filter));
@@ -107,7 +107,7 @@ public static class OsmService
         return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
     }
 
-    public static GeoObjectSet LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
+    public static GeoObjects LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
@@ -184,7 +184,7 @@ public static class OsmService
             return context;
         });
 
-    public static GeoObjectSet LoadObjects(string pbfPath, GeoRequest request)
+    public static GeoObjects LoadObjects(string pbfPath, GeoRequest request)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(request, nameof(request));
@@ -192,7 +192,7 @@ public static class OsmService
         return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
     }
 
-    public static GeoObjectSet LoadObjects(string pbfPath, string cacheName, GeoRequest request)
+    public static GeoObjects LoadObjects(string pbfPath, string cacheName, GeoRequest request)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
@@ -225,8 +225,8 @@ public static class OsmService
             var loadedWays = new Dictionary<long, WayObject>();
             var loadedRelations = new Dictionary<long, RelationObject>();
             var allRelations = loadAllRelations ? new Dictionary<long, RelationObject>() : null;
-            List<long>? missedNodeIds = null;
-            List<long>? missedWayIds = null;
+            List<long>? missingNodeIds = null;
+            List<long>? missingWayIds = null;
 
             using (var fileStream = File.OpenRead(pbfPath))
             {
@@ -262,7 +262,7 @@ public static class OsmService
                                     continue;
                             }
 
-                            missedNodeIds = GetMissedIds("nodes", requestNodeIds, loadedNodes);
+                            missingNodeIds = GetMissingIds("nodes", requestNodeIds, loadedNodes);
 
                             if (requestWayIds.Count > 0)
                             {
@@ -298,7 +298,7 @@ public static class OsmService
                                     continue;
                             }
 
-                            missedWayIds = GetMissedIds("ways", requestWayIds, loadedWays);
+                            missingWayIds = GetMissingIds("ways", requestWayIds, loadedWays);
 
                             if (relationsNeeded)
                             {
@@ -338,18 +338,18 @@ public static class OsmService
             Complete:
 
             // The file may end before the next type is reached
-            missedNodeIds ??= GetMissedIds("nodes", requestNodeIds, loadedNodes);
-            missedWayIds ??= GetMissedIds("ways", requestWayIds, loadedWays);
-            var missedRelationIds = GetMissedIds("relations", requestRelationIds, loadedRelations);
+            missingNodeIds ??= GetMissingIds("nodes", requestNodeIds, loadedNodes);
+            missingWayIds ??= GetMissingIds("ways", requestWayIds, loadedWays);
+            var missingRelationIds = GetMissingIds("relations", requestRelationIds, loadedRelations);
 
             var context = new GeoContext
             {
                 Nodes = loadedNodes,
                 Ways = loadedWays,
                 Relations = loadedRelations,
-                MissedNodeIds = missedNodeIds,
-                MissedWayIds = missedWayIds,
-                MissedRelationIds = missedRelationIds
+                MissingNodeIds = missingNodeIds,
+                MissingWayIds = missingWayIds,
+                MissingRelationIds = missingRelationIds
             };
 
             if (loadAllRelations)
@@ -361,17 +361,17 @@ public static class OsmService
             return context;
         });
 
-    private static List<long> GetMissedIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
+    private static List<long> GetMissingIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
     {
-        var missedIds = requestIds.Where(i => !loaded.ContainsKey(i)).OrderBy(i => i).ToList();
+        var missingIds = requestIds.Where(i => !loaded.ContainsKey(i)).OrderBy(i => i).ToList();
         var logMessage = $"{loaded.Count} {typeName} loaded";
 
-        if (missedIds.Count == 0)
+        if (missingIds.Count == 0)
             Logger.Info(logMessage);
         else
-            Logger.Warning($"{logMessage} ({missedIds.Count} missed)");
+            Logger.Warning($"{logMessage} ({missingIds.Count} missing)");
 
-        return missedIds;
+        return missingIds;
     }
 
     #endregion
@@ -461,11 +461,11 @@ public static class OsmService
                         break;
                 }
 
-            Logger.Debug("Sort missed ids", () =>
+            Logger.Debug("Sort missing ids", () =>
             {
-                context.MissedNodeIds = context.MissedNodeIds.Distinct().OrderBy(i => i).ToList();
-                context.MissedWayIds = context.MissedWayIds.Distinct().OrderBy(i => i).ToList();
-                context.MissedRelationIds = context.MissedRelationIds.Distinct().OrderBy(i => i).ToList();
+                context.MissingNodeIds = context.MissingNodeIds.Distinct().OrderBy(i => i).ToList();
+                context.MissingWayIds = context.MissingWayIds.Distinct().OrderBy(i => i).ToList();
+                context.MissingRelationIds = context.MissingRelationIds.Distinct().OrderBy(i => i).ToList();
             });
 
             Logger.Info(
@@ -473,11 +473,11 @@ public static class OsmService
                 $"{context.Ways.Count} ways, " +
                 $"{context.Relations.Count} relations");
 
-            if (context.MissedNodeIds.Count > 0 || context.MissedWayIds.Count > 0 || context.MissedRelationIds.Count > 0)
+            if (context.MissingNodeIds.Count > 0 || context.MissingWayIds.Count > 0 || context.MissingRelationIds.Count > 0)
                 Logger.Warning(
-                    $"Missed: {context.MissedNodeIds.Count} nodes, " +
-                    $"{context.MissedWayIds.Count} ways, " +
-                    $"{context.MissedRelationIds.Count} relations");
+                    $"Missing: {context.MissingNodeIds.Count} nodes, " +
+                    $"{context.MissingWayIds.Count} ways, " +
+                    $"{context.MissingRelationIds.Count} relations");
 
             if (useCache)
             {
@@ -495,28 +495,28 @@ public static class OsmService
         Logger.Debug("Filter all relations", () =>
         {
             var relations = context.Relations;
-            var missedRelationIds = new HashSet<long>(context.MissedRelationIds);
+            var missingRelationIds = new HashSet<long>(context.MissingRelationIds);
 
             void proceedRelationId(long relationId)
             {
-                if (relations.ContainsKey(relationId) || missedRelationIds.Contains(relationId))
+                if (relations.ContainsKey(relationId) || missingRelationIds.Contains(relationId))
                     return;
 
                 if (allRelations.TryGetValue(relationId, out var relation))
                 {
                     relations.Add(relation.Id, relation);
 
-                    var memberRelationIds = relation.MissedMembers.Where(i => i.Type == OsmGeoType.Relation)
+                    var memberRelationIds = relation.MissingMembers.Where(i => i.Type == OsmGeoType.Relation)
                                                                   .Select(i => i.Id);
 
                     foreach (var memberRelationId in memberRelationIds)
                         proceedRelationId(memberRelationId);
                 }
                 else
-                    missedRelationIds.Add(relationId);
+                    missingRelationIds.Add(relationId);
             }
 
-            var allMemberRelationIds = relations.Values.SelectMany(i => i.MissedMembers)
+            var allMemberRelationIds = relations.Values.SelectMany(i => i.MissingMembers)
                                                        .Where(i => i.Type == OsmGeoType.Relation)
                                                        .Select(i => i.Id)
                                                        .Distinct()
@@ -546,27 +546,27 @@ public static class OsmService
                     var nodes = context.Nodes;
                     var ways = context.Ways;
                     var relations = context.Relations;
-                    var missedNodeIds = new HashSet<long>(context.MissedNodeIds);
-                    var missedWayIds = new HashSet<long>(context.MissedWayIds);
-                    var missedRelationIds = new HashSet<long>(context.MissedRelationIds);
+                    var missingNodeIds = new HashSet<long>(context.MissingNodeIds);
+                    var missingWayIds = new HashSet<long>(context.MissingWayIds);
+                    var missingRelationIds = new HashSet<long>(context.MissingRelationIds);
 
-                    var wayNodeIds = context.Ways.Values.SelectMany(i => i.MissedNodeIds);
-                    var relMembers = context.Relations.Values.SelectMany(i => i.MissedMembers).ToList();
+                    var wayNodeIds = context.Ways.Values.SelectMany(i => i.MissingNodeIds);
+                    var relMembers = context.Relations.Values.SelectMany(i => i.MissingMembers).ToList();
                     var relNodeIds = relMembers.Where(i => i.Type == OsmGeoType.Node).Select(i => i.Id);
                     var relWayIds = relMembers.Where(i => i.Type == OsmGeoType.Way).Select(i => i.Id);
                     var relRelIds = relMembers.Where(i => i.Type == OsmGeoType.Relation).Select(i => i.Id);
 
                     needNodeIds = wayNodeIds.Concat(relNodeIds).Distinct()
                                             .Where(i => !nodes.ContainsKey(i) &&
-                                                        !missedNodeIds.Contains(i)).ToList();
+                                                        !missingNodeIds.Contains(i)).ToList();
 
                     needWayIds = relWayIds.Distinct()
                                           .Where(i => !ways.ContainsKey(i) &&
-                                                      !missedWayIds.Contains(i)).ToList();
+                                                      !missingWayIds.Contains(i)).ToList();
 
                     needRelIds = relRelIds.Distinct()
                                           .Where(i => !relations.ContainsKey(i) &&
-                                                      !missedRelationIds.Contains(i)).ToList();
+                                                      !missingRelationIds.Contains(i)).ToList();
                 });
 
                 if (needNodeIds!.Count == 0 && needWayIds!.Count == 0 && needRelIds!.Count == 0)
@@ -590,9 +590,9 @@ public static class OsmService
                 foreach (var idAndRelation in newContext.Relations)
                     context.Relations.Add(idAndRelation.Key, idAndRelation.Value);
 
-                context.MissedNodeIds.AddRange(newContext.MissedNodeIds);
-                context.MissedWayIds.AddRange(newContext.MissedWayIds);
-                context.MissedRelationIds.AddRange(newContext.MissedRelationIds);
+                context.MissingNodeIds.AddRange(newContext.MissingNodeIds);
+                context.MissingWayIds.AddRange(newContext.MissingWayIds);
+                context.MissingRelationIds.AddRange(newContext.MissingRelationIds);
             });
 
             return true;
@@ -607,7 +607,7 @@ public static class OsmService
 
             foreach (var way in allWays.Values)
             {
-                var nodeIds = way.MissedNodeIds;
+                var nodeIds = way.MissingNodeIds;
                 var wayNodes = new NodeObject[nodeIds.Count];
                 var count = 0;
 
@@ -623,9 +623,9 @@ public static class OsmService
 
             foreach (var relation in allRelations.Values)
             {
-                var members = new List<RelationMemberObject>(relation.MissedMembers.Count);
+                var members = new List<RelationMemberObject>(relation.MissingMembers.Count);
 
-                foreach (var memberInfo in relation.MissedMembers)
+                foreach (var memberInfo in relation.MissingMembers)
                     switch (memberInfo.Type)
                     {
                         case OsmGeoType.Node:
@@ -672,9 +672,9 @@ public static class OsmService
                 rootNodes,
                 rootWays,
                 rootRelations,
-                missedNodeIds: context.MissedNodeIds,
-                missedWayIds: context.MissedWayIds,
-                missedRelationIds: context.MissedRelationIds
+                missingNodeIds: context.MissingNodeIds,
+                missingWayIds: context.MissingWayIds,
+                missingRelationIds: context.MissingRelationIds
             );
 
             return completeGeos;

@@ -10,6 +10,6 @@ public abstract class TestsBase
     [TestInitialize]
     public void BaseInitialize()
     {
-        OsmService.CacheDirectory = @$"$osm-cache\{DateTimeOffset.Now:yyyy-MM-dd--HH-mm-ss}";
+        OsmLoader.CacheDirectory = @$"$osm-cache\{DateTimeOffset.Now:yyyy-MM-dd--HH-mm-ss}";
     }
 }

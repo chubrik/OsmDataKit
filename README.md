@@ -27,7 +27,7 @@ But what if you need the whole world?
 2. **Crash on integrity violation.** There are inevitably some integrity violations in the OSM database.
 For example, one Way may lose one Node. In this situation, OsmSharp will crash and you won’t get anything.
     - **Solution.** If there is no element in the database, OsmDataKit will still construct a complete object,
-    convenient for use in your project. Information on all missed elements will be available in the load results.
+    convenient for use in your project. Information on all missing elements will be available in the load results.
 
 3. **Complex and inconvenient requests.**
 When using OsmSharp, you cannot just make a conceptual query and get what you need.
@@ -50,27 +50,27 @@ bool requestByFilter(OsmGeo geo) => geo.Tags.ContainsKey("place");
 var requestByIds = new GeoRequest(nodeIds, wayIds, relationIds);
 
 // Loading elementary geo objects
-GeoObjectSet geosByFilter = OsmService.LoadObjects(pathToPbf, requestByFilter);
-GeoObjectSet geosByIds = OsmService.LoadObjects(pathToPbf, requestByIds);
+GeoObjects geosByFilter = OsmLoader.LoadObjects(pathToPbf, requestByFilter);
+GeoObjects geosByIds = OsmLoader.LoadObjects(pathToPbf, requestByIds);
 
 // Loading complete geo objects
-CompleteGeoObjects completeByFilter = OsmService.LoadCompleteObjects(pathToPbf, requestByFilter);
-CompleteGeoObjects completeByIds = OsmService.LoadCompleteObjects(pathToPbf, requestByIds);
+CompleteGeoObjects completeByFilter = OsmLoader.LoadCompleteObjects(pathToPbf, requestByFilter);
+CompleteGeoObjects completeByIds = OsmLoader.LoadCompleteObjects(pathToPbf, requestByIds);
 ```
 <br>
 
-The result of loading elementary geo objects will be the class `GeoObjectSet`.
+The result of loading elementary geo objects will be the class `GeoObjects`.
 It contains flat lists of all the geo objects found by your request.
 Also contains the ID’s of objects not found in the database.
 ```csharp
-class GeoObjectSet
+class GeoObjects
 {
   NodeObject[] Nodes
   WayObject[] Ways
   RelationObject[] Relations
-  long[] MissedNodeIds
-  long[] MissedWayIds
-  long[] MissedRelationIds
+  long[] MissingNodeIds
+  long[] MissingWayIds
+  long[] MissingRelationIds
 }
 ```
 <br>
@@ -84,9 +84,9 @@ class CompleteGeoObjects
   NodeObject[] RootNodes
   WayObject[] RootWays
   RelationObject[] RootRelations
-  long[] MissedNodeIds
-  long[] MissedWayIds
-  long[] MissedRelationIds
+  long[] MissingNodeIds
+  long[] MissingWayIds
+  long[] MissingRelationIds
 }
 ```
 
@@ -94,12 +94,12 @@ class CompleteGeoObjects
 Loading from the database takes significant time, for continents it can be hours.
 OsmDataKit allows you to cache the result of any request to a file. To do this, specify the argument `cacheName`.
 ```csharp
-OsmService.CacheDirectory = "osm-cache";
+OsmLoader.CacheDirectory = "osm-cache";
 
-var geosByFilter = OsmService.LoadObjects(pathToPbf, cacheName: "geosByFilter", requestByFilter);
-var geosByIds = OsmService.LoadObjects(pathToPbf, cacheName: "geosByIds", requestByIds);
-var completeByFilter = OsmService.LoadCompleteObjects(pathToPbf, cacheName: "completeByFilter", requestByFilter);
-var completeByIds = OsmService.LoadCompleteObjects(pathToPbf, cacheName: "completeByIds", requestByIds);
+var geosByFilter = OsmLoader.LoadObjects(pathToPbf, cacheName: "geosByFilter", requestByFilter);
+var geosByIds = OsmLoader.LoadObjects(pathToPbf, cacheName: "geosByIds", requestByIds);
+var completeByFilter = OsmLoader.LoadCompleteObjects(pathToPbf, cacheName: "completeByFilter", requestByFilter);
+var completeByIds = OsmLoader.LoadCompleteObjects(pathToPbf, cacheName: "completeByIds", requestByIds);
 ```
 <br>
 

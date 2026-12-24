@@ -35,40 +35,40 @@ public class ObjectStateTests
     [TestMethod]
     public void ElementaryObjectsHaveNoChildren()
     {
-        var geos = OsmService.LoadObjects(_pbfPath, _request);
+        var geos = OsmLoader.LoadObjects(_pbfPath, _request);
         var way = geos.Ways.Single();
         var relation = geos.Relations.Single();
 
         Assert.AreEqual(0, way.Nodes.Count);
-        CollectionAssert.AreEqual(new[] { 1, MissingId }, way.MissedNodeIds.ToArray());
-        Assert.IsFalse(way.IsComplete);
+        CollectionAssert.AreEqual(new[] { 1, MissingId }, way.MissingNodeIds.ToArray());
+        Assert.IsFalse(way.IsFullyLoaded());
 
         Assert.AreEqual(0, relation.Members.Count);
-        Assert.AreEqual(2, relation.MissedMembers.Count);
-        Assert.IsFalse(relation.IsComplete());
+        Assert.AreEqual(2, relation.MissingMembers.Count);
+        Assert.IsFalse(relation.IsFullyLoaded());
         Assert.AreEqual(0, relation.AllChildNodes().Count());
         Assert.AreEqual(0, relation.AllChildWays().Count());
         Assert.AreEqual(0, relation.AllChildRelations().Count());
     }
 
     [TestMethod]
-    public void CompleteObjectsKeepOnlyMissedChildren()
+    public void CompleteObjectsKeepOnlyMissingChildren()
     {
-        var geos = OsmService.LoadCompleteObjects(_pbfPath, _request);
+        var geos = OsmLoader.LoadCompleteObjects(_pbfPath, _request);
         var way = geos.RootWays.Single();
         var relation = geos.RootRelations.Single();
 
         CollectionAssert.AreEqual(new long[] { 1 }, way.Nodes.Select(i => i.Id).ToArray());
-        CollectionAssert.AreEqual(new[] { MissingId }, way.MissedNodeIds.ToArray());
-        Assert.IsFalse(way.IsComplete);
+        CollectionAssert.AreEqual(new[] { MissingId }, way.MissingNodeIds.ToArray());
+        Assert.IsFalse(way.IsFullyLoaded());
 
         Assert.AreEqual(1, relation.Members.Single().Id);
-        Assert.AreEqual(MissingId, relation.MissedMembers.Single().Id);
-        Assert.IsFalse(relation.IsComplete());
+        Assert.AreEqual(MissingId, relation.MissingMembers.Single().Id);
+        Assert.IsFalse(relation.IsFullyLoaded());
     }
 
     [TestMethod]
-    public void CompleteObjectsWithAllChildrenHaveNoMissed()
+    public void CompleteObjectsWithAllChildrenHaveNoMissing()
     {
         var pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
@@ -77,20 +77,31 @@ public class ObjectStateTests
 
         try
         {
-            var geos = OsmService.LoadCompleteObjects(pbfPath, _request);
+            var geos = OsmLoader.LoadCompleteObjects(pbfPath, _request);
             var relation = geos.RootRelations.Single();
             var way = relation.Members.Ways().Single();
 
             Assert.AreEqual(2, way.Nodes.Count);
-            Assert.AreEqual(0, way.MissedNodeIds.Count);
-            Assert.IsTrue(way.IsComplete);
+            Assert.AreEqual(0, way.MissingNodeIds.Count);
+            Assert.IsTrue(way.IsFullyLoaded());
 
-            Assert.AreEqual(0, relation.MissedMembers.Count);
-            Assert.IsTrue(relation.IsComplete());
+            Assert.AreEqual(0, relation.MissingMembers.Count);
+            Assert.IsTrue(relation.IsFullyLoaded());
         }
         finally
         {
             File.Delete(pbfPath);
         }
+    }
+    [TestMethod]
+    public void IsFullyLoadedWorksThroughBaseType()
+    {
+        var node = new NodeObject(1, 1f, 1f);
+
+        GeoObject[] loaded = { node, new WayObject(10, new[] { node }) };
+        GeoObject[] notLoaded = { new WayObject(11, new long[] { 1 }), new RelationObject(20, new[] { new RelationMemberInfo(OsmGeoType.Node, 1, null) }) };
+
+        Assert.IsTrue(loaded.All(i => i.IsFullyLoaded()));
+        Assert.IsFalse(notLoaded.Any(i => i.IsFullyLoaded()));
     }
 }

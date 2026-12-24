@@ -14,7 +14,7 @@ public class EmptyObjectsTests
     [TestInitialize]
     public void Initialize()
     {
-        OsmService.CacheDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        OsmLoader.CacheDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
@@ -27,8 +27,8 @@ public class EmptyObjectsTests
     {
         File.Delete(_pbfPath);
 
-        if (Directory.Exists(OsmService.CacheDirectory))
-            Directory.Delete(OsmService.CacheDirectory, recursive: true);
+        if (Directory.Exists(OsmLoader.CacheDirectory))
+            Directory.Delete(OsmLoader.CacheDirectory, recursive: true);
     }
 
     [TestMethod]
@@ -38,11 +38,11 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmService.LoadObjects(_pbfPath, cacheName: "relation", request);
+            var geos = OsmLoader.LoadObjects(_pbfPath, cacheName: "relation", request);
             var relation = geos.Relations.Single();
 
             Assert.AreEqual(20, relation.Id);
-            Assert.AreEqual(0, relation.MissedMembers.Count);
+            Assert.AreEqual(0, relation.MissingMembers.Count);
         }
     }
 
@@ -53,11 +53,11 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmService.LoadObjects(_pbfPath, cacheName: "way", request);
+            var geos = OsmLoader.LoadObjects(_pbfPath, cacheName: "way", request);
             var way = geos.Ways.Single();
 
             Assert.AreEqual(10, way.Id);
-            Assert.AreEqual(0, way.MissedNodeIds.Count);
+            Assert.AreEqual(0, way.MissingNodeIds.Count);
         }
     }
 
@@ -68,14 +68,14 @@ public class EmptyObjectsTests
 
         for (var i = 0; i < 2; i++)
         {
-            var geos = OsmService.LoadCompleteObjects(_pbfPath, cacheName: "complete", request);
+            var geos = OsmLoader.LoadCompleteObjects(_pbfPath, cacheName: "complete", request);
             var way = geos.RootWays.Single();
             var relation = geos.RootRelations.Single();
 
             Assert.AreEqual(0, way.Nodes.Count);
             Assert.AreEqual(0, relation.Members.Count);
-            Assert.IsTrue(way.IsComplete);
-            Assert.IsTrue(relation.IsComplete());
+            Assert.IsTrue(way.IsFullyLoaded());
+            Assert.IsTrue(relation.IsFullyLoaded());
         }
     }
 }

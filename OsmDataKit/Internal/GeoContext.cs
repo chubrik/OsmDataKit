@@ -15,9 +15,9 @@ internal sealed class GeoContext
     [JsonIgnore]
     public Dictionary<long, RelationObject> Relations { get; set; } = new Dictionary<long, RelationObject>(0);
 
-    public List<long> MissedNodeIds { get; set; } = new List<long>(0);
-    public List<long> MissedWayIds { get; set; } = new List<long>(0);
-    public List<long> MissedRelationIds { get; set; } = new List<long>(0);
+    public List<long> MissingNodeIds { get; set; } = new List<long>(0);
+    public List<long> MissingWayIds { get; set; } = new List<long>(0);
+    public List<long> MissingRelationIds { get; set; } = new List<long>(0);
 
     [JsonPropertyName("Nodes")]
     public NodeObject[] JsonNodes

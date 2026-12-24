@@ -15,7 +15,11 @@ public class RelationObject : GeoObject
 
     public IReadOnlyList<RelationMemberObject> Members { get; private set; } = Array.Empty<RelationMemberObject>();
 
-    public IReadOnlyList<RelationMemberInfo> MissedMembers { get; private set; } = Array.Empty<RelationMemberInfo>();
+    public IReadOnlyList<RelationMemberInfo> MissingMembers { get; private set; } = Array.Empty<RelationMemberInfo>();
+
+    public override bool IsFullyLoaded() =>
+        this.SelfAndDescendants()
+            .All(i => i.MissingMembers.Count == 0 && i.Members.Ways().All(j => j.IsFullyLoaded()));
 
     public RelationObject(
         long id, IReadOnlyList<RelationMemberObject> members, IReadOnlyDictionary<string, string>? tags = null)
@@ -33,12 +37,12 @@ public class RelationObject : GeoObject
     {
         Guard.NotNull(memberInfos, nameof(memberInfos));
 
-        MissedMembers = memberInfos;
+        MissingMembers = memberInfos;
     }
 
     public RelationObject(Relation relation) : base(Guard.NotNull(relation, nameof(relation)))
     {
-        MissedMembers = relation.Members.Select(i => new RelationMemberInfo(i)).ToList();
+        MissingMembers = relation.Members.Select(i => new RelationMemberInfo(i)).ToList();
     }
 
     internal void FillMembers(IReadOnlyList<RelationMemberObject> members)
@@ -47,21 +51,21 @@ public class RelationObject : GeoObject
 
         Members = members;
 
-        if (members.Count == MissedMembers.Count)
+        if (members.Count == MissingMembers.Count)
         {
-            MissedMembers = Array.Empty<RelationMemberInfo>();
+            MissingMembers = Array.Empty<RelationMemberInfo>();
             return;
         }
 
-        var missedDict = new Dictionary<(string? role, OsmGeoType type, long id), RelationMemberInfo>(members.Count);
+        var missingDict = new Dictionary<(string? role, OsmGeoType type, long id), RelationMemberInfo>(members.Count);
 
-        foreach (var missedMember in MissedMembers)
-            if (!missedDict.ContainsKey((missedMember.Role, missedMember.Type, missedMember.Id)))
-                missedDict.Add((missedMember.Role, missedMember.Type, missedMember.Id), missedMember);
+        foreach (var missingMember in MissingMembers)
+            if (!missingDict.ContainsKey((missingMember.Role, missingMember.Type, missingMember.Id)))
+                missingDict.Add((missingMember.Role, missingMember.Type, missingMember.Id), missingMember);
 
         foreach (var member in members)
-            missedDict.Remove((member.Role, member.Type, member.Id));
+            missingDict.Remove((member.Role, member.Type, member.Id));
 
-        MissedMembers = missedDict.Values.ToList();
+        MissingMembers = missingDict.Values.ToList();
     }
 }

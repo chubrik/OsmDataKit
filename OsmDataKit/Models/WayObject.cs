@@ -15,9 +15,9 @@ public class WayObject : GeoObject
 
     public IReadOnlyList<NodeObject> Nodes { get; private set; } = Array.Empty<NodeObject>();
 
-    public IReadOnlyList<long> MissedNodeIds { get; private set; } = Array.Empty<long>();
+    public IReadOnlyList<long> MissingNodeIds { get; private set; } = Array.Empty<long>();
 
-    public bool IsComplete => MissedNodeIds.Count == 0;
+    public override bool IsFullyLoaded() => MissingNodeIds.Count == 0;
 
     public WayObject(
         long id, IReadOnlyList<NodeObject> nodes, IReadOnlyDictionary<string, string>? tags = null)
@@ -35,12 +35,12 @@ public class WayObject : GeoObject
     {
         Guard.NotNull(nodeIds, nameof(nodeIds));
 
-        MissedNodeIds = nodeIds;
+        MissingNodeIds = nodeIds;
     }
 
     public WayObject(Way way) : base(Guard.NotNull(way, nameof(way)))
     {
-        MissedNodeIds = way.Nodes;
+        MissingNodeIds = way.Nodes;
     }
 
     internal void FillNodes(IReadOnlyList<NodeObject> nodes)
@@ -49,17 +49,17 @@ public class WayObject : GeoObject
 
         Nodes = nodes;
 
-        if (nodes.Count == MissedNodeIds.Count)
+        if (nodes.Count == MissingNodeIds.Count)
         {
-            MissedNodeIds = Array.Empty<long>();
+            MissingNodeIds = Array.Empty<long>();
             return;
         }
 
-        var missedSet = new HashSet<long>(MissedNodeIds);
+        var missingSet = new HashSet<long>(MissingNodeIds);
 
         foreach (var node in nodes)
-            missedSet.Remove(node.Id);
+            missingSet.Remove(node.Id);
 
-        MissedNodeIds = missedSet.ToList();
+        MissingNodeIds = missingSet.ToList();
     }
 }
