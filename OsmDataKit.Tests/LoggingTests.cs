@@ -67,6 +67,17 @@ public class LoggingTests
     }
 
     [TestMethod]
+    public void StepWithNothingToLoadIsNotLogged()
+    {
+        var logger = new ListLogger();
+
+        new OsmLoader(logger: logger).LoadCompleteObjects(_pbfPath, _request);
+
+        Assert.IsTrue(logger.Lines.Any(i => i.Contains("Step 1 - completed")));
+        Assert.IsFalse(logger.Lines.Any(i => i.Contains("Step 2")));
+    }
+
+    [TestMethod]
     public void FailedStepIsLoggedAsError()
     {
         var logger = new ListLogger();

@@ -3,18 +3,18 @@
   <PropertyGroup>
     <Authors>Arkadi Chubrik</Authors>
     <Copyright>© 2018 Arkadi Chubrik</Copyright>
-    <Description>Completed nested geo objects from OSM-PBF. Saving RAM and caching the results.</Description>
-    <PackageTags>osm openstreetmap data pbf</PackageTags>
+    <Description>Loads complete nested geo objects from OSM PBF files, with low memory usage and result caching.</Description>
+    <PackageTags>osm;openstreetmap;pbf;osm-pbf;geo;gis;geodata;map;osmsharp</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/chubrik/OsmDataKit</PackageProjectUrl>
     <RepositoryUrl>https://github.com/chubrik/OsmDataKit</RepositoryUrl>
-    <Version>3.1.1</Version>
+    <Version>4.0.0-preview.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="..\icon.png" Link="Pack\icon.png" Pack="true" PackagePath="" />
-    <None Include="..\LICENSE" Link="Pack\LICENSE" Pack="true" PackagePath="" />
     <None Include="..\README.md" Link="Pack\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
 

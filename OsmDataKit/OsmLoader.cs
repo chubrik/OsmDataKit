@@ -473,11 +473,10 @@ public sealed class OsmLoader
             if (stepLimit != 1)
                 for (var step = 2; stepLimit == null || step <= stepLimit; step++)
                 {
-                    var needNextStep = LoadStep(pbfPath, cacheName, context, step);
-                    doneSteps = step;
-
-                    if (!needNextStep)
+                    if (!LoadStep(pbfPath, cacheName, context, step))
                         break;
+
+                    doneSteps = step;
                 }
 
             _logger.Timed(LogLevel.Debug, "Sort missing ids", () =>
@@ -543,58 +542,24 @@ public sealed class OsmLoader
                 proceedRelationId(memberRelationId);
         });
 
-    private bool LoadStep(string pbfPath, string? cacheName, GeoContext context, int step) =>
+    private bool LoadStep(string pbfPath, string? cacheName, GeoContext context, int step)
+    {
+        var cacheStepName = CacheStepName(cacheName, step);
+        GeoRequest? request = null;
+
+        if (cacheStepName == null || !_cache.Has(cacheStepName))
+        {
+            request = NextRequest(context);
+
+            if (request == null)
+                return false;
+        }
+
         _logger.Timed(LogLevel.Information, $"Step {step}", () =>
         {
-            var useCache = cacheName != null;
-            var cacheStepName = CacheStepName(cacheName, step);
-            GeoContext newContext;
-
-            if (useCache && _cache.Has(cacheStepName!))
-                newContext = _cache.Get(cacheStepName!);
-            else
-            {
-                List<long>? needNodeIds = null;
-                List<long>? needWayIds = null;
-                List<long>? needRelIds = null;
-
-                _logger.Timed(LogLevel.Debug, "Calculate request", () =>
-                {
-                    var nodes = context.Nodes;
-                    var ways = context.Ways;
-                    var relations = context.Relations;
-                    var missingNodeIds = new HashSet<long>(context.MissingNodeIds);
-                    var missingWayIds = new HashSet<long>(context.MissingWayIds);
-                    var missingRelationIds = new HashSet<long>(context.MissingRelationIds);
-
-                    var wayNodeIds = context.Ways.Values.SelectMany(i => i.MissingNodeIds);
-                    var relMembers = context.Relations.Values.SelectMany(i => i.MissingMembers).ToList();
-                    var relNodeIds = relMembers.Where(i => i.Type == OsmGeoType.Node).Select(i => i.Id);
-                    var relWayIds = relMembers.Where(i => i.Type == OsmGeoType.Way).Select(i => i.Id);
-                    var relRelIds = relMembers.Where(i => i.Type == OsmGeoType.Relation).Select(i => i.Id);
-
-                    needNodeIds = wayNodeIds.Concat(relNodeIds).Distinct()
-                                            .Where(i => !nodes.ContainsKey(i) &&
-                                                        !missingNodeIds.Contains(i)).ToList();
-
-                    needWayIds = relWayIds.Distinct()
-                                          .Where(i => !ways.ContainsKey(i) &&
-                                                      !missingWayIds.Contains(i)).ToList();
-
-                    needRelIds = relRelIds.Distinct()
-                                          .Where(i => !relations.ContainsKey(i) &&
-                                                      !missingRelationIds.Contains(i)).ToList();
-                });
-
-                if (needNodeIds!.Count == 0 && needWayIds!.Count == 0 && needRelIds!.Count == 0)
-                {
-                    _logger.LogInformation("No load needed");
-                    return false;
-                }
-
-                var newRequest = new GeoRequest(needNodeIds, needWayIds, needRelIds);
-                newContext = Load(pbfPath, cacheStepName, newRequest, loadAllRelations: false);
-            }
+            var newContext = request != null
+                ? Load(pbfPath, cacheStepName, request, loadAllRelations: false)
+                : _cache.Get(cacheStepName!);
 
             _logger.Timed(LogLevel.Debug, "Merge data", () =>
             {
@@ -611,8 +576,42 @@ public sealed class OsmLoader
                 context.MissingWayIds.AddRange(newContext.MissingWayIds);
                 context.MissingRelationIds.AddRange(newContext.MissingRelationIds);
             });
+        });
 
-            return true;
+        return true;
+    }
+
+    private GeoRequest? NextRequest(GeoContext context) =>
+        _logger.Timed(LogLevel.Debug, "Calculate request", () =>
+        {
+            var nodes = context.Nodes;
+            var ways = context.Ways;
+            var relations = context.Relations;
+            var missingNodeIds = new HashSet<long>(context.MissingNodeIds);
+            var missingWayIds = new HashSet<long>(context.MissingWayIds);
+            var missingRelationIds = new HashSet<long>(context.MissingRelationIds);
+
+            var wayNodeIds = context.Ways.Values.SelectMany(i => i.MissingNodeIds);
+            var relMembers = context.Relations.Values.SelectMany(i => i.MissingMembers).ToList();
+            var relNodeIds = relMembers.Where(i => i.Type == OsmGeoType.Node).Select(i => i.Id);
+            var relWayIds = relMembers.Where(i => i.Type == OsmGeoType.Way).Select(i => i.Id);
+            var relRelIds = relMembers.Where(i => i.Type == OsmGeoType.Relation).Select(i => i.Id);
+
+            var needNodeIds = wayNodeIds.Concat(relNodeIds).Distinct()
+                                        .Where(i => !nodes.ContainsKey(i) &&
+                                                    !missingNodeIds.Contains(i)).ToList();
+
+            var needWayIds = relWayIds.Distinct()
+                                      .Where(i => !ways.ContainsKey(i) &&
+                                                  !missingWayIds.Contains(i)).ToList();
+
+            var needRelIds = relRelIds.Distinct()
+                                      .Where(i => !relations.ContainsKey(i) &&
+                                                  !missingRelationIds.Contains(i)).ToList();
+
+            return needNodeIds.Count > 0 || needWayIds.Count > 0 || needRelIds.Count > 0
+                ? new GeoRequest(needNodeIds, needWayIds, needRelIds)
+                : null;
         });
 
     private CompleteGeoObjects CompleteObjects(GeoContext context) =>
