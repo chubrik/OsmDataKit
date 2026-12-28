@@ -7,17 +7,17 @@ using System.Text.Json.Serialization;
 internal sealed class GeoContext
 {
     [JsonIgnore]
-    public Dictionary<long, NodeObject> Nodes { get; set; } = new Dictionary<long, NodeObject>(0);
+    public Dictionary<long, NodeObject> Nodes { get; set; } = [];
 
     [JsonIgnore]
-    public Dictionary<long, WayObject> Ways { get; set; } = new Dictionary<long, WayObject>(0);
+    public Dictionary<long, WayObject> Ways { get; set; } = [];
 
     [JsonIgnore]
-    public Dictionary<long, RelationObject> Relations { get; set; } = new Dictionary<long, RelationObject>(0);
+    public Dictionary<long, RelationObject> Relations { get; set; } = [];
 
-    public List<long> MissingNodeIds { get; set; } = new List<long>(0);
-    public List<long> MissingWayIds { get; set; } = new List<long>(0);
-    public List<long> MissingRelationIds { get; set; } = new List<long>(0);
+    public List<long> MissingNodeIds { get; set; } = [];
+    public List<long> MissingWayIds { get; set; } = [];
+    public List<long> MissingRelationIds { get; set; } = [];
 
     [JsonPropertyName("Nodes")]
     public NodeObject[] JsonNodes

@@ -21,8 +21,8 @@ public class CyclicRelationsTests
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
             new Node { Id = 2, Latitude = 2, Longitude = 2 },
-            new Way { Id = 10, Nodes = new long[] { 1, 2 } },
-            new Way { Id = 11, Nodes = new long[] { 1, 2 } },
+            new Way { Id = 10, Nodes = [1, 2] },
+            new Way { Id = 11, Nodes = [1, 2] },
             Relation(18, Member(OsmGeoType.Relation, 19)),
             Relation(19, Member(OsmGeoType.Relation, 18)),
             Relation(20, Member(OsmGeoType.Way, 10), Member(OsmGeoType.Relation, 21)),
@@ -44,10 +44,10 @@ public class CyclicRelationsTests
     [DataRow(21L, true)]
     public void RequestedRelationIsRoot(long relationId, bool lowMemoryMode)
     {
-        var request = new GeoRequest { RelationIds = new[] { relationId } };
+        var request = new GeoRequest { RelationIds = [relationId] };
         var geos = _loader.LoadCompleteObjects(_pbfPath, request, lowMemoryMode: lowMemoryMode);
 
-        AssertIds(new[] { relationId }, geos.RootRelations);
+        AssertIds([relationId], geos.RootRelations);
     }
 
     [TestMethod]
@@ -57,12 +57,12 @@ public class CyclicRelationsTests
 
         try
         {
-            var request = new GeoRequest { RelationIds = new long[] { 21 } };
+            var request = new GeoRequest { RelationIds = [21] };
 
             for (var i = 0; i < 2; i++)
             {
                 var geos = loader.LoadCompleteObjects(_pbfPath, cacheName: "cycle", request);
-                AssertIds(new long[] { 21 }, geos.RootRelations);
+                AssertIds([21], geos.RootRelations);
             }
         }
         finally
@@ -74,33 +74,33 @@ public class CyclicRelationsTests
     [TestMethod]
     public void ParentOfCycleIsTheOnlyRoot()
     {
-        var request = new GeoRequest { RelationIds = new long[] { 20, 23 } };
+        var request = new GeoRequest { RelationIds = [20, 23] };
         var geos = _loader.LoadCompleteObjects(_pbfPath, request);
 
-        AssertIds(new long[] { 23 }, geos.RootRelations);
-        AssertIds(new long[] { 23, 20, 21 }, geos.AllRelations());
+        AssertIds([23], geos.RootRelations);
+        AssertIds([23, 20, 21], geos.AllRelations());
     }
 
     [TestMethod]
     public void NestedCycleIsNotRoot()
     {
-        var request = new GeoRequest { RelationIds = new long[] { 18, 24 } };
+        var request = new GeoRequest { RelationIds = [18, 24] };
         var geos = _loader.LoadCompleteObjects(_pbfPath, request);
 
-        AssertIds(new long[] { 24 }, geos.RootRelations);
+        AssertIds([24], geos.RootRelations);
     }
 
     [TestMethod]
     public void CycleIsTraversedOnce()
     {
-        var request = new GeoRequest { RelationIds = new long[] { 20 } };
+        var request = new GeoRequest { RelationIds = [20] };
         var geos = _loader.LoadCompleteObjects(_pbfPath, request);
         var relation = geos.RootRelations.Single();
 
-        AssertIds(new long[] { 21 }, relation.AllChildRelations());
-        AssertIds(new long[] { 10, 11 }, relation.AllChildWays());
-        AssertIds(new long[] { 1, 2 }, relation.AllChildNodes());
-        AssertIds(new long[] { 20, 21 }, geos.AllRelations());
+        AssertIds([21], relation.AllChildRelations());
+        AssertIds([10, 11], relation.AllChildWays());
+        AssertIds([1, 2], relation.AllChildNodes());
+        AssertIds([20, 21], geos.AllRelations());
         Assert.IsTrue(relation.IsFullyLoaded());
         Assert.AreEqual(1.5, relation.CenterLocation().Latitude);
         Assert.AreEqual(1.5, relation.CenterLocation().Longitude);

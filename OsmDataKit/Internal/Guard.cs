@@ -1,14 +1,17 @@
 ﻿namespace OsmDataKit.Internal;
 
 using System;
+using System.Runtime.CompilerServices;
 
 // ArgumentNullException.ThrowIfNull and similar methods are not available in .NET Standard 2.0
 internal static class Guard
 {
-    public static T NotNull<T>(T? value, string paramName) where T : class =>
+    public static T NotNull<T>(T? value, [CallerArgumentExpression(nameof(value))] string? paramName = null)
+        where T : class =>
         value ?? throw new ArgumentNullException(paramName);
 
-    public static string NotNullOrWhiteSpace(string? value, string paramName)
+    public static string NotNullOrWhiteSpace(
+        string? value, [CallerArgumentExpression(nameof(value))] string? paramName = null)
     {
         if (value == null)
             throw new ArgumentNullException(paramName);

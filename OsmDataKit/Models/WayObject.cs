@@ -13,9 +13,9 @@ public sealed class WayObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Way;
 
-    public IReadOnlyList<NodeObject> Nodes { get; private set; } = Array.Empty<NodeObject>();
+    public IReadOnlyList<NodeObject> Nodes { get; private set; } = [];
 
-    public IReadOnlyList<long> MissingNodeIds { get; private set; } = Array.Empty<long>();
+    public IReadOnlyList<long> MissingNodeIds { get; private set; } = [];
 
     public override bool IsFullyLoaded() => MissingNodeIds.Count == 0;
 
@@ -23,7 +23,7 @@ public sealed class WayObject : GeoObject
         long id, IReadOnlyList<NodeObject> nodes, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        Guard.NotNull(nodes, nameof(nodes));
+        Guard.NotNull(nodes);
         Guard.NotEmpty(nodes.Count, nameof(nodes));
 
         Nodes = nodes;
@@ -33,12 +33,12 @@ public sealed class WayObject : GeoObject
         long id, IReadOnlyList<long> nodeIds, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        Guard.NotNull(nodeIds, nameof(nodeIds));
+        Guard.NotNull(nodeIds);
 
         MissingNodeIds = nodeIds;
     }
 
-    public WayObject(Way way) : base(Guard.NotNull(way, nameof(way)))
+    public WayObject(Way way) : base(Guard.NotNull(way))
     {
         MissingNodeIds = way.Nodes;
     }
@@ -51,7 +51,7 @@ public sealed class WayObject : GeoObject
 
         if (nodes.Count == MissingNodeIds.Count)
         {
-            MissingNodeIds = Array.Empty<long>();
+            MissingNodeIds = [];
             return;
         }
 

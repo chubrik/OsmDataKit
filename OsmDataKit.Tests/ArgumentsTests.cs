@@ -20,7 +20,7 @@ public class ArgumentsTests
     private static readonly Func<OsmGeo, bool> _filter = _ => true;
 
     private static readonly (string paramName, Action action)[] _nullArguments =
-    {
+    [
         ("pbfPath", () => _loader.ValidateSource(null!)),
 
         ("pbfPath", () => _loader.LoadObjects(null!, _filter)),
@@ -79,10 +79,10 @@ public class ArgumentsTests
         ("action", () => _logger.Success("message", (Action)null!)),
         ("action", () => _logger.Success("message", (Func<int>)null!)),
         ("formatter", () => _logger.Log(LogLevel.Information, default, "state", null, null!)),
-    };
+    ];
 
     private static readonly (string paramName, Action action)[] _emptyArguments =
-    {
+    [
         ("cacheDirectory", () => new OsmLoader(cacheDirectory: "")),
         ("cacheDirectory", () => new OsmLoader(cacheDirectory: " ")),
         ("cacheName", () => _loader.LoadObjects(PbfPath, "", _filter)),
@@ -92,13 +92,13 @@ public class ArgumentsTests
         ("nodes", () => new WayObject(1, new NodeObject[0])),
         ("members", () => new RelationObject(1, new RelationMemberObject[0])),
         ("locations", () => new Location[0].CenterLocation()),
-    };
+    ];
 
     private static readonly (string paramName, Action action)[] _outOfRangeArguments =
-    {
+    [
         ("id", () => new NodeObject(0, 1f, 1f)),
         ("id", () => new RelationMemberRef(OsmGeoType.Node, 0, "role")),
-    };
+    ];
 
     [TestMethod]
     public void NullArgumentsAreRejected() => AssertRejected<ArgumentNullException>(_nullArguments);

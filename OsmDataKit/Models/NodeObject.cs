@@ -32,7 +32,7 @@ public sealed class NodeObject : GeoObject
         Location = location;
     }
 
-    public NodeObject(Node node) : base(Guard.NotNull(node, nameof(node)))
+    public NodeObject(Node node) : base(Guard.NotNull(node))
     {
         Location = new Location(node.Latitude!.Value, node.Longitude!.Value);
     }

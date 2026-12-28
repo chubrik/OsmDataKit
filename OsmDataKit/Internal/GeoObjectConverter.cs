@@ -12,7 +12,7 @@ internal abstract class GeoObjectConverter<T> : JsonConverter<T> where T : GeoOb
     protected const string TagsPropName = "g";
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected Dictionary<string, string>? ReadTagsJson(ref Utf8JsonReader reader)
+    protected static Dictionary<string, string>? ReadTagsJson(ref Utf8JsonReader reader)
     {
         reader.Read();
 
@@ -44,7 +44,7 @@ internal abstract class GeoObjectConverter<T> : JsonConverter<T> where T : GeoOb
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void WriteTagsJson(Utf8JsonWriter writer, T value)
+    protected static void WriteTagsJson(Utf8JsonWriter writer, T value)
     {
         if (value.Tags.Count > 0)
         {

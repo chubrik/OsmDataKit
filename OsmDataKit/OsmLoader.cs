@@ -22,7 +22,7 @@ public sealed class OsmLoader
     public OsmLoader(string? cacheDirectory = null, ILogger? logger = null)
     {
         CacheDirectory = cacheDirectory != null
-            ? Guard.NotNullOrWhiteSpace(cacheDirectory, nameof(cacheDirectory))
+            ? Guard.NotNullOrWhiteSpace(cacheDirectory)
             : _defaultCacheDirectory;
 
         _logger = logger ?? NullLogger.Instance;
@@ -33,7 +33,7 @@ public sealed class OsmLoader
 
     public void ValidateSource(string pbfPath)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
+        Guard.NotNull(pbfPath);
 
         _logger.Timed(LogLevel.Information, $"Validate OSM source \"{pbfPath}\"", () =>
         {
@@ -119,17 +119,17 @@ public sealed class OsmLoader
 
     public GeoObjects LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNull(filter, nameof(filter));
+        Guard.NotNull(pbfPath);
+        Guard.NotNull(filter);
 
         return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
     }
 
     public GeoObjects LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
-        Guard.NotNull(filter, nameof(filter));
+        Guard.NotNull(pbfPath);
+        Guard.NotNullOrWhiteSpace(cacheName);
+        Guard.NotNull(filter);
 
         return new(Load(pbfPath, cacheName, filter, loadAllRelations: false));
     }
@@ -206,17 +206,17 @@ public sealed class OsmLoader
 
     public GeoObjects LoadObjects(string pbfPath, GeoRequest request)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNull(request, nameof(request));
+        Guard.NotNull(pbfPath);
+        Guard.NotNull(request);
 
         return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
     }
 
     public GeoObjects LoadObjects(string pbfPath, string cacheName, GeoRequest request)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
-        Guard.NotNull(request, nameof(request));
+        Guard.NotNull(pbfPath);
+        Guard.NotNullOrWhiteSpace(cacheName);
+        Guard.NotNull(request);
 
         return new(Load(pbfPath, cacheName, request, loadAllRelations: false));
     }
@@ -400,8 +400,8 @@ public sealed class OsmLoader
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, GeoRequest request, bool lowMemoryMode = false)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNull(request, nameof(request));
+        Guard.NotNull(pbfPath);
+        Guard.NotNull(request);
 
         return LoadComplete(pbfPath, cacheName: null, request, filter: null, loadAllRelations: !lowMemoryMode);
     }
@@ -409,9 +409,9 @@ public sealed class OsmLoader
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, GeoRequest request, bool lowMemoryMode = false)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
-        Guard.NotNull(request, nameof(request));
+        Guard.NotNull(pbfPath);
+        Guard.NotNullOrWhiteSpace(cacheName);
+        Guard.NotNull(request);
 
         return LoadComplete(pbfPath, cacheName, request, filter: null, loadAllRelations: !lowMemoryMode);
     }
@@ -419,8 +419,8 @@ public sealed class OsmLoader
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNull(filter, nameof(filter));
+        Guard.NotNull(pbfPath);
+        Guard.NotNull(filter);
 
         return LoadComplete(pbfPath, cacheName: null, request: null, filter, loadAllRelations: !lowMemoryMode);
     }
@@ -428,9 +428,9 @@ public sealed class OsmLoader
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
     {
-        Guard.NotNull(pbfPath, nameof(pbfPath));
-        Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
-        Guard.NotNull(filter, nameof(filter));
+        Guard.NotNull(pbfPath);
+        Guard.NotNullOrWhiteSpace(cacheName);
+        Guard.NotNull(filter);
 
         return LoadComplete(pbfPath, cacheName, request: null, filter, loadAllRelations: !lowMemoryMode);
     }

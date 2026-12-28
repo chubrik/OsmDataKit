@@ -39,13 +39,9 @@ internal sealed class CacheProvider
         return _logger.Timed(LogLevel.Information, $"Read cache file \"{path}\"", () =>
         {
             using var stream = File.OpenRead(path);
-            var context = JsonSerializer.Deserialize<GeoContext>(stream, _options);
 
-            if (context == null)
-                throw new InvalidOperationException(
-                    $"Wrong cache content \"{path}\"");
-
-            return context;
+            return JsonSerializer.Deserialize<GeoContext>(stream, _options)
+                ?? throw new InvalidOperationException($"Wrong cache content \"{path}\"");
         });
     }
 

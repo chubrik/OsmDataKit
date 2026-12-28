@@ -18,14 +18,14 @@ public sealed class RelationMemberObject
 
     public RelationMemberObject(GeoObject geo, string? role)
     {
-        Geo = Guard.NotNull(geo, nameof(geo));
+        Geo = Guard.NotNull(geo);
         Role = role;
     }
 
     public static Func<RelationMemberObject, string> StringFormatter
     {
         get;
-        set => field = Guard.NotNull(value, nameof(value));
+        set => field = Guard.NotNull(value);
     }
     = member => member.Role + " - " + member.Geo.ToString();
 

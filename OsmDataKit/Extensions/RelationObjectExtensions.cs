@@ -9,7 +9,7 @@ public static class RelationObjectExtensions
 {
     public static IEnumerable<NodeObject> AllChildNodes(this RelationObject relation)
     {
-        Guard.NotNull(relation, nameof(relation));
+        Guard.NotNull(relation);
 
         return relation.SelfAndDescendants()
                        .SelectMany(i => i.Members.Nodes().Concat(i.Members.Ways().SelectMany(j => j.Nodes)))
@@ -18,7 +18,7 @@ public static class RelationObjectExtensions
 
     public static IEnumerable<WayObject> AllChildWays(this RelationObject relation)
     {
-        Guard.NotNull(relation, nameof(relation));
+        Guard.NotNull(relation);
 
         return relation.SelfAndDescendants()
                        .SelectMany(i => i.Members.Ways())
@@ -27,7 +27,7 @@ public static class RelationObjectExtensions
 
     public static IEnumerable<RelationObject> AllChildRelations(this RelationObject relation)
     {
-        Guard.NotNull(relation, nameof(relation));
+        Guard.NotNull(relation);
 
         return relation.SelfAndDescendants()
                        .SelectMany(i => i.Members.Relations())

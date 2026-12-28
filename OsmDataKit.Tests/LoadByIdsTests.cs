@@ -20,18 +20,18 @@ public class LoadByIdsTests
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
             new Node { Id = 2, Latitude = 2, Longitude = 2 },
-            new Way { Id = 10, Nodes = new long[] { 1, 2 } },
-            new Way { Id = 11, Nodes = new long[] { 1, 2 } },
+            new Way { Id = 10, Nodes = [1, 2] },
+            new Way { Id = 11, Nodes = [1, 2] },
             new Relation
             {
                 Id = 20,
-                Members = new[]
-                {
+                Members =
+                [
                     new RelationMember(MissingId, "label", OsmGeoType.Node),
                     new RelationMember(10, "outer", OsmGeoType.Way)
-                }
+                ]
             },
-            new Relation { Id = 21, Members = new[] { new RelationMember(11, "outer", OsmGeoType.Way) } });
+            new Relation { Id = 21, Members = [new RelationMember(11, "outer", OsmGeoType.Way)] });
     }
 
     [TestCleanup]
@@ -40,7 +40,7 @@ public class LoadByIdsTests
     [TestMethod]
     public void FirstWayIsLoadedWhenNodeIsMissing()
     {
-        var request = new GeoRequest(new[] { MissingId }, new long[] { 10 }, null);
+        var request = new GeoRequest([MissingId], [10], null);
         var geos = _loader.LoadObjects(_pbfPath, request);
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissingNodeIds.ToArray());
@@ -51,7 +51,7 @@ public class LoadByIdsTests
     [TestMethod]
     public void FirstRelationIsLoadedWhenWayIsMissing()
     {
-        var request = new GeoRequest(null, new[] { MissingId }, new long[] { 20 });
+        var request = new GeoRequest(null, [MissingId], [20]);
         var geos = _loader.LoadObjects(_pbfPath, request);
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissingWayIds.ToArray());
@@ -62,7 +62,7 @@ public class LoadByIdsTests
     [TestMethod]
     public void FirstWayIsLoadedIntoCompleteRelationWhenNodeIsMissing()
     {
-        var request = new GeoRequest { RelationIds = new long[] { 20 } };
+        var request = new GeoRequest { RelationIds = [20] };
         var geos = _loader.LoadCompleteObjects(_pbfPath, request);
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissingNodeIds.ToArray());

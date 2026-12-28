@@ -8,7 +8,7 @@ public static class CompleteGeoObjectsExtensions
 {
     public static IEnumerable<GeoObject> RootObjects(this CompleteGeoObjects completeGeos)
     {
-        Guard.NotNull(completeGeos, nameof(completeGeos));
+        Guard.NotNull(completeGeos);
 
         return (completeGeos.RootNodes as IEnumerable<GeoObject>)
             .Concat(completeGeos.RootWays)
@@ -17,7 +17,7 @@ public static class CompleteGeoObjectsExtensions
 
     public static IEnumerable<NodeObject> AllNodes(this CompleteGeoObjects completeGeos)
     {
-        Guard.NotNull(completeGeos, nameof(completeGeos));
+        Guard.NotNull(completeGeos);
 
         return completeGeos.RootNodes
                            .Concat(completeGeos.AllWays().SelectMany(i => i.Nodes))
@@ -27,7 +27,7 @@ public static class CompleteGeoObjectsExtensions
 
     public static IEnumerable<WayObject> AllWays(this CompleteGeoObjects completeGeos)
     {
-        Guard.NotNull(completeGeos, nameof(completeGeos));
+        Guard.NotNull(completeGeos);
 
         return completeGeos.RootWays
                            .Concat(completeGeos.AllRelations().SelectMany(i => i.AllChildWays()))
@@ -36,7 +36,7 @@ public static class CompleteGeoObjectsExtensions
 
     public static IEnumerable<RelationObject> AllRelations(this CompleteGeoObjects completeGeos)
     {
-        Guard.NotNull(completeGeos, nameof(completeGeos));
+        Guard.NotNull(completeGeos);
 
         return completeGeos.RootRelations
                            .Concat(completeGeos.RootRelations.SelectMany(i => i.AllChildRelations()))
@@ -45,7 +45,7 @@ public static class CompleteGeoObjectsExtensions
 
     public static IEnumerable<GeoObject> AllObjects(this CompleteGeoObjects completeGeos)
     {
-        Guard.NotNull(completeGeos, nameof(completeGeos));
+        Guard.NotNull(completeGeos);
 
         return (completeGeos.AllNodes() as IEnumerable<GeoObject>)
             .Concat(completeGeos.AllWays())

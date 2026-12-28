@@ -12,7 +12,7 @@ public class ObjectStateTests
 
     private const long MissingId = 99;
 
-    private static readonly GeoRequest _request = new() { WayIds = new long[] { 10 }, RelationIds = new long[] { 20 } };
+    private static readonly GeoRequest _request = new() { WayIds = [10], RelationIds = [20] };
 
     private string _pbfPath = null!;
 
@@ -20,15 +20,15 @@ public class ObjectStateTests
     public void Initialize() =>
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
-            new Way { Id = 10, Nodes = new long[] { 1, MissingId } },
+            new Way { Id = 10, Nodes = [1, MissingId] },
             new Relation
             {
                 Id = 20,
-                Members = new[]
-                {
+                Members =
+                [
                     new RelationMember(1, "label", OsmGeoType.Node),
                     new RelationMember(MissingId, "outer", OsmGeoType.Way)
-                }
+                ]
             });
 
     [TestCleanup]
@@ -74,8 +74,8 @@ public class ObjectStateTests
     {
         var pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
-            new Way { Id = 10, Nodes = new long[] { 1, 1 } },
-            new Relation { Id = 20, Members = new[] { new RelationMember(10, "outer", OsmGeoType.Way) } });
+            new Way { Id = 10, Nodes = [1, 1] },
+            new Relation { Id = 20, Members = [new RelationMember(10, "outer", OsmGeoType.Way)] });
 
         try
         {
@@ -100,8 +100,8 @@ public class ObjectStateTests
     {
         var node = new NodeObject(1, 1f, 1f);
 
-        GeoObject[] loaded = { node, new WayObject(10, new[] { node }) };
-        GeoObject[] notLoaded = { new WayObject(11, new long[] { 1 }), new RelationObject(20, new[] { new RelationMemberRef(OsmGeoType.Node, 1, null) }) };
+        GeoObject[] loaded = [node, new WayObject(10, [node])];
+        GeoObject[] notLoaded = [new WayObject(11, [1]), new RelationObject(20, [new RelationMemberRef(OsmGeoType.Node, 1, null)])];
 
         Assert.IsTrue(loaded.All(i => i.IsFullyLoaded()));
         Assert.IsFalse(notLoaded.Any(i => i.IsFullyLoaded()));

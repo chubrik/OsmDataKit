@@ -12,7 +12,7 @@ using System.Linq;
 [TestClass]
 public class LoggingTests
 {
-    private static readonly GeoRequest _request = new(new long[] { 1, 99 }, null, null);
+    private static readonly GeoRequest _request = new([1, 99], null, null);
 
     private string _pbfPath = null!;
     private TextWriter _consoleOut = null!;
@@ -155,7 +155,7 @@ public class LoggingTests
     // Lines without the time prefix and with the duration replaced by "*"
     private string[] ConsoleLines() =>
         _console.ToString()
-                .Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries)
+                .Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries)
                 .Select(i => MaskDuration(i.Substring("HH:mm:ss ".Length)))
                 .ToArray();
 
@@ -176,7 +176,7 @@ public class LoggingTests
     {
         private int _depth;
 
-        public List<string> Lines { get; } = new();
+        public List<string> Lines { get; } = [];
 
         public bool IsEnabled(LogLevel logLevel) => true;
 

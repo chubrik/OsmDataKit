@@ -8,7 +8,7 @@ public static class LocationExtensions
 {
     public static Location CenterLocation(this IEnumerable<Location> locations)
     {
-        Guard.NotNull(locations, nameof(locations));
+        Guard.NotNull(locations);
 
         var minLat = double.NaN;
         var maxLat = double.NaN;

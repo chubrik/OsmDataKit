@@ -13,9 +13,9 @@ public sealed class RelationObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Relation;
 
-    public IReadOnlyList<RelationMemberObject> Members { get; private set; } = Array.Empty<RelationMemberObject>();
+    public IReadOnlyList<RelationMemberObject> Members { get; private set; } = [];
 
-    public IReadOnlyList<RelationMemberRef> MissingMembers { get; private set; } = Array.Empty<RelationMemberRef>();
+    public IReadOnlyList<RelationMemberRef> MissingMembers { get; private set; } = [];
 
     public override bool IsFullyLoaded() =>
         this.SelfAndDescendants()
@@ -25,7 +25,7 @@ public sealed class RelationObject : GeoObject
         long id, IReadOnlyList<RelationMemberObject> members, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        Guard.NotNull(members, nameof(members));
+        Guard.NotNull(members);
         Guard.NotEmpty(members.Count, nameof(members));
 
         Members = members;
@@ -35,12 +35,12 @@ public sealed class RelationObject : GeoObject
         long id, IReadOnlyList<RelationMemberRef> memberRefs, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        Guard.NotNull(memberRefs, nameof(memberRefs));
+        Guard.NotNull(memberRefs);
 
         MissingMembers = memberRefs;
     }
 
-    public RelationObject(Relation relation) : base(Guard.NotNull(relation, nameof(relation)))
+    public RelationObject(Relation relation) : base(Guard.NotNull(relation))
     {
         MissingMembers = relation.Members.Select(i => new RelationMemberRef(i)).ToList();
     }
@@ -53,7 +53,7 @@ public sealed class RelationObject : GeoObject
 
         if (members.Count == MissingMembers.Count)
         {
-            MissingMembers = Array.Empty<RelationMemberRef>();
+            MissingMembers = [];
             return;
         }
 

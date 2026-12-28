@@ -28,7 +28,7 @@ public sealed class RelationMemberRef
 
     public RelationMemberRef(RelationMember member)
     {
-        Guard.NotNull(member, nameof(member));
+        Guard.NotNull(member);
 
         Type = member.Type;
         Id = member.Id;
@@ -40,7 +40,7 @@ public sealed class RelationMemberRef
     public static Func<RelationMemberRef, string> StringFormatter
     {
         get;
-        set => field = Guard.NotNull(value, nameof(value));
+        set => field = Guard.NotNull(value);
     }
     = member => member.Role + " - " + member.Type.ToString()[0] + member.Id.ToString();
 

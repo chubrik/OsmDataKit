@@ -46,7 +46,7 @@ public sealed class OsmConsoleLogger : ILogger
     public void Log<TState>(
         LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
     {
-        Guard.NotNull(formatter, nameof(formatter));
+        Guard.NotNull(formatter);
 
         if (!IsEnabled(logLevel))
             return;
@@ -73,7 +73,7 @@ public sealed class OsmConsoleLogger : ILogger
 
     private void Handle(string message, Action action, ConsoleColor? endColor)
     {
-        Guard.NotNull(action, nameof(action));
+        Guard.NotNull(action);
 
         Handle(
             message,
@@ -87,7 +87,8 @@ public sealed class OsmConsoleLogger : ILogger
 
     private T Handle<T>(string message, Func<T> action, ConsoleColor? endColor)
     {
-        Guard.NotNull(action, nameof(action));
+        Guard.NotNull(action);
+
         Write(LogLevel.Information, $"{message} - started...");
         var stopwatch = Stopwatch.StartNew();
         T result;

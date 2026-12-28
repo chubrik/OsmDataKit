@@ -71,11 +71,11 @@ public class TagsTests
     public void TagsOfOneObjectCanBePassedToAnother()
     {
         var node = new NodeObject(1, 1f, 1f);
-        var source = new WayObject(10, new[] { node });
+        var source = new WayObject(10, [node]);
         source.SetTag("name", "river");
 
-        var copy = new WayObject(11, new[] { node }, source.Tags);
-        var copyOfEmpty = new WayObject(12, new[] { node }, node.Tags);
+        var copy = new WayObject(11, [node], source.Tags);
+        var copyOfEmpty = new WayObject(12, [node], node.Tags);
 
         Assert.AreEqual("river", copy.Tags["name"]);
         Assert.AreEqual(0, copyOfEmpty.Tags.Count);

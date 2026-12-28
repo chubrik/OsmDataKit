@@ -19,8 +19,8 @@ public class EmptyObjectsTests
 
         _pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1, Longitude = 1 },
-            new Way { Id = 10, Nodes = new long[0] },
-            new Relation { Id = 20, Members = new RelationMember[0] });
+            new Way { Id = 10, Nodes = [] },
+            new Relation { Id = 20, Members = [] });
     }
 
     [TestCleanup]
@@ -35,7 +35,7 @@ public class EmptyObjectsTests
     [TestMethod]
     public void EmptyRelationIsReadFromCache()
     {
-        var request = new GeoRequest { RelationIds = new long[] { 20 } };
+        var request = new GeoRequest { RelationIds = [20] };
 
         for (var i = 0; i < 2; i++)
         {
@@ -50,7 +50,7 @@ public class EmptyObjectsTests
     [TestMethod]
     public void EmptyWayIsReadFromCache()
     {
-        var request = new GeoRequest { WayIds = new long[] { 10 } };
+        var request = new GeoRequest { WayIds = [10] };
 
         for (var i = 0; i < 2; i++)
         {
@@ -65,7 +65,7 @@ public class EmptyObjectsTests
     [TestMethod]
     public void EmptyCompleteObjectsAreReadFromCache()
     {
-        var request = new GeoRequest { WayIds = new long[] { 10 }, RelationIds = new long[] { 20 } };
+        var request = new GeoRequest { WayIds = [10], RelationIds = [20] };
 
         for (var i = 0; i < 2; i++)
         {

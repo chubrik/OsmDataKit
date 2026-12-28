@@ -12,8 +12,7 @@ public class CacheTests
 {
     private const string CacheName = "cache";
 
-    private static readonly GeoRequest _request =
-        new(new long[] { 1, 97 }, new long[] { 10, 98 }, new long[] { 20, 99 });
+    private static readonly GeoRequest _request = new([1, 97], [10, 98], [20, 99]);
 
     private OsmLoader _loader = null!;
 
@@ -34,8 +33,8 @@ public class CacheTests
     {
         var pbfPath = SyntheticPbf.Create(
             new Node { Id = 1, Latitude = 1.5, Longitude = -2.5, Tags = new TagsCollection(new Tag("name", "\u041c\u0438\u043d\u0441\u043a \"1\"")) },
-            new Way { Id = 10, Nodes = new long[] { 1, 2 } },
-            new Relation { Id = 20, Members = new[] { new RelationMember(10, "outer", OsmGeoType.Way) } });
+            new Way { Id = 10, Nodes = [1, 2] },
+            new Relation { Id = 20, Members = [new RelationMember(10, "outer", OsmGeoType.Way)] });
 
         GeoObjects expected;
 

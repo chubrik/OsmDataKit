@@ -35,7 +35,7 @@ public class Tests : TestsBase
         var title = "Vega Island";
         long relationId = 2969204;
 
-        var request = new GeoRequest { RelationIds = new[] { relationId } };
+        var request = new GeoRequest { RelationIds = [relationId] };
         var completeGeos = Loader.LoadCompleteObjects(PbfPath, cacheName: title, request);
 
         Assert.IsTrue(completeGeos.RootNodes.Count == 0);

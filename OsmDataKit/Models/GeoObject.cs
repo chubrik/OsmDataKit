@@ -34,7 +34,7 @@ public abstract class GeoObject
 
     private protected GeoObject(OsmGeo osmGeo)
     {
-        Guard.NotNull(osmGeo, nameof(osmGeo));
+        Guard.NotNull(osmGeo);
 
         Id = osmGeo.Id!.Value;
 
@@ -45,8 +45,8 @@ public abstract class GeoObject
 
     public void SetTag(string key, string value)
     {
-        Guard.NotNull(key, nameof(key));
-        Guard.NotNull(value, nameof(value));
+        Guard.NotNull(key);
+        Guard.NotNull(value);
 
         if (Tags is not Dictionary<string, string> tags)
         {
@@ -61,12 +61,12 @@ public abstract class GeoObject
         tags[key] = value;
     }
 
-    private static readonly string[] _nameTags = new[] { "name:en", "int_name", "name", "name:ru" };
+    private static readonly string[] _nameTags = ["name:en", "int_name", "name", "name:ru"];
 
     public static Func<GeoObject, string> StringFormatter
     {
         get;
-        set => field = Guard.NotNull(value, nameof(value));
+        set => field = Guard.NotNull(value);
     }
     = geo =>
     {
