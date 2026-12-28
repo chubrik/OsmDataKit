@@ -8,9 +8,10 @@ public sealed class GeoRequest
     public IEnumerable<long>? WayIds { get; set; }
     public IEnumerable<long>? RelationIds { get; set; }
 
-    public GeoRequest() { }
-
-    public GeoRequest(IEnumerable<long>? nodeIds, IEnumerable<long>? wayIds, IEnumerable<long>? relationIds)
+    public GeoRequest(
+        IEnumerable<long>? nodeIds = null,
+        IEnumerable<long>? wayIds = null,
+        IEnumerable<long>? relationIds = null)
     {
         NodeIds = nodeIds;
         WayIds = wayIds;

@@ -229,18 +229,9 @@ public sealed class OsmLoader
             if (useCache && _cache.Has(cacheName!))
                 return _cache.Get(cacheName!);
 
-            var requestNodeIds = request.NodeIds != null
-                ? new HashSet<long>(request.NodeIds)
-                : new HashSet<long>();
-
-            var requestWayIds = request.WayIds != null
-                ? new HashSet<long>(request.WayIds)
-                : new HashSet<long>();
-
-            var requestRelationIds = request.RelationIds != null
-                ? new HashSet<long>(request.RelationIds)
-                : new HashSet<long>();
-
+            var requestNodeIds = new HashSet<long>(request.NodeIds ?? []);
+            var requestWayIds = new HashSet<long>(request.WayIds ?? []);
+            var requestRelationIds = new HashSet<long>(request.RelationIds ?? []);
             var loadedNodes = new Dictionary<long, NodeObject>();
             var loadedWays = new Dictionary<long, WayObject>();
             var loadedRelations = new Dictionary<long, RelationObject>();

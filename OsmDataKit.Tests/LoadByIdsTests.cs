@@ -40,7 +40,7 @@ public class LoadByIdsTests
     [TestMethod]
     public void FirstWayIsLoadedWhenNodeIsMissing()
     {
-        var request = new GeoRequest([MissingId], [10], null);
+        var request = new GeoRequest([MissingId], [10]);
         var geos = _loader.LoadObjects(_pbfPath, request);
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissingNodeIds.ToArray());
@@ -51,7 +51,7 @@ public class LoadByIdsTests
     [TestMethod]
     public void FirstRelationIsLoadedWhenWayIsMissing()
     {
-        var request = new GeoRequest(null, [MissingId], [20]);
+        var request = new GeoRequest(wayIds: [MissingId], relationIds: [20]);
         var geos = _loader.LoadObjects(_pbfPath, request);
 
         CollectionAssert.AreEqual(new[] { MissingId }, geos.MissingWayIds.ToArray());

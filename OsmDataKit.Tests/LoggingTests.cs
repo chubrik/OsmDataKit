@@ -12,7 +12,7 @@ using System.Linq;
 [TestClass]
 public class LoggingTests
 {
-    private static readonly GeoRequest _request = new([1, 99], null, null);
+    private static readonly GeoRequest _request = new(nodeIds: [1, 99]);
 
     private string _pbfPath = null!;
     private TextWriter _consoleOut = null!;
