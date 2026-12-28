@@ -41,7 +41,7 @@ internal sealed class CacheProvider
             using var stream = File.OpenRead(path);
 
             return JsonSerializer.Deserialize<GeoContext>(stream, _options)
-                ?? throw new InvalidOperationException($"Wrong cache content \"{path}\"");
+                ?? throw new InvalidOperationException($"Invalid cache content \"{path}\"");
         });
     }
 

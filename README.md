@@ -45,7 +45,7 @@ that *potentially* may be part of complete objects. Any mistake you make will re
 ```csharp
 using OsmDataKit;
 
-// Sample queries by filter and by ID’s
+// Sample queries by filter and by IDs
 bool requestByFilter(OsmGeo geo) => geo.Tags.ContainsKey("place");
 var requestByIds = new GeoRequest(nodeIds, wayIds, relationIds);
 
@@ -63,7 +63,7 @@ CompleteGeoObjects completeByIds = loader.LoadCompleteObjects(pathToPbf, request
 
 The result of loading elementary geo objects will be the class `GeoObjects`.
 It contains flat lists of all the geo objects found by your request.
-Also contains the ID’s of objects not found in the database.
+Also contains the IDs of objects not found in the database.
 ```csharp
 class GeoObjects
 {
@@ -75,11 +75,13 @@ class GeoObjects
   long[] MissingRelationIds
 }
 ```
+Elementary objects are not linked to each other: `way.Nodes` and `relation.Members` are empty,
+and the references to nested objects are in `way.MissingNodeIds` and `relation.MissingMembers`.
 <br>
 
 The result of loading complete geo objects will be the class `CompleteGeoObjects`.
 It contains top-level geo objects, and all other elements are nested in a tree, according to their conceptual hierarchy.
-Also contains the ID’s of objects not found in the database.
+Also contains the IDs of objects not found in the database.
 ```csharp
 class CompleteGeoObjects
 {
@@ -91,6 +93,8 @@ class CompleteGeoObjects
   long[] MissingRelationIds
 }
 ```
+In complete objects, `way.MissingNodeIds` and `relation.MissingMembers` contain
+only the references to objects not found in the database, and `IsFullyLoaded()` tells if there are none.
 
 ### Caching
 Loading from the database takes significant time, for continents it can be hours.

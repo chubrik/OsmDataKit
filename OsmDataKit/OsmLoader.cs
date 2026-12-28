@@ -69,7 +69,7 @@ public sealed class OsmLoader
                     {
                         if (osmGeo.Type < previousType || id < previousId)
                             _logger.LogWarning(
-                                "Entries not sorted: was {PreviousType}-{PreviousId}, then {Type}-{Id}",
+                                "Entries are not sorted: was {PreviousType}-{PreviousId}, then {Type}-{Id}",
                                 previousType, previousId, osmGeo.Type, id);
 
                         previousId = id;
@@ -100,16 +100,16 @@ public sealed class OsmLoader
             _logger.LogInformation("{Count} total entries", totalCount);
 
             if (noIdCount > 0)
-                _logger.LogWarning("{Count} entries has no id", noIdCount);
+                _logger.LogWarning("{Count} entries have no ID", noIdCount);
 
             if (wayNoNodesCount > 0)
-                _logger.LogWarning("{Count} ways has no nodes", wayNoNodesCount);
+                _logger.LogWarning("{Count} ways have no nodes", wayNoNodesCount);
 
             if (relNoMembersCount > 0)
-                _logger.LogWarning("{Count} relation has no members", relNoMembersCount);
+                _logger.LogWarning("{Count} relations have no members", relNoMembersCount);
 
             if (relNoRoleCount > 0)
-                _logger.LogWarning("{Count} relation members has no role", relNoRoleCount);
+                _logger.LogWarning("{Count} relations have members without a role", relNoRoleCount);
         });
     }
 
@@ -428,7 +428,7 @@ public sealed class OsmLoader
 
     private CompleteGeoObjects LoadComplete(
         string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, bool loadAllRelations) =>
-        _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (Low memory mode)"), () =>
+        _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (low memory mode)"), () =>
         {
             var useCache = cacheName != null;
             GeoContext? context = null;
@@ -460,7 +460,7 @@ public sealed class OsmLoader
             while (LoadStep(pbfPath, cacheName, context, doneSteps + 1))
                 doneSteps++;
 
-            _logger.Timed(LogLevel.Debug, "Sort missing ids", () =>
+            _logger.Timed(LogLevel.Debug, "Sort missing IDs", () =>
             {
                 context.MissingNodeIds = context.MissingNodeIds.Distinct().OrderBy(i => i).ToList();
                 context.MissingWayIds = context.MissingWayIds.Distinct().OrderBy(i => i).ToList();
@@ -479,7 +479,7 @@ public sealed class OsmLoader
             if (useCache)
             {
                 _cache.Put(cacheName!, context);
-                _logger.LogInformation("Delete {Count} extra cache files", doneSteps);
+                _logger.LogInformation("Delete {Count} intermediate cache files", doneSteps);
 
                 for (var i = 1; i <= doneSteps; i++)
                     _cache.Delete(CacheStepName(cacheName!, i)!);

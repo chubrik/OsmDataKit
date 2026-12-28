@@ -19,7 +19,9 @@ public sealed class RelationMemberObject
     public RelationMemberObject(GeoObject geo, string? role)
     {
         Geo = Guard.NotNull(geo);
-        Role = role;
+
+        if (!string.IsNullOrWhiteSpace(role))
+            Role = role;
     }
 
     public static Func<RelationMemberObject, string> StringFormatter
