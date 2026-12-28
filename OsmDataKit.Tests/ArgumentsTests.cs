@@ -96,10 +96,6 @@ public class ArgumentsTests
 
     private static readonly (string paramName, Action action)[] _outOfRangeArguments =
     {
-        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, _filter, stepLimit: 0)),
-        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, _request, stepLimit: -1)),
-        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _filter, stepLimit: 0)),
-        ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _request, stepLimit: 0)),
         ("id", () => new NodeObject(0, 1f, 1f)),
         ("id", () => new RelationMemberRef(OsmGeoType.Node, 0, "role")),
     };

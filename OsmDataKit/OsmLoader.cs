@@ -398,49 +398,45 @@ public sealed class OsmLoader
     #region Load complete objects
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
+        string pbfPath, GeoRequest request, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(request, nameof(request));
-        Guard.Positive(stepLimit, nameof(stepLimit));
 
-        return LoadComplete(pbfPath, cacheName: null, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName: null, request, filter: null, loadAllRelations: !lowMemoryMode);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, string cacheName, GeoRequest request, int? stepLimit = null, bool lowMemoryMode = false)
+        string pbfPath, string cacheName, GeoRequest request, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
         Guard.NotNull(request, nameof(request));
-        Guard.Positive(stepLimit, nameof(stepLimit));
 
-        return LoadComplete(pbfPath, cacheName, request, filter: null, stepLimit, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName, request, filter: null, loadAllRelations: !lowMemoryMode);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
+        string pbfPath, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNull(filter, nameof(filter));
-        Guard.Positive(stepLimit, nameof(stepLimit));
 
-        return LoadComplete(pbfPath, cacheName: null, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName: null, request: null, filter, loadAllRelations: !lowMemoryMode);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, string cacheName, Func<OsmGeo, bool> filter, int? stepLimit = null, bool lowMemoryMode = false)
+        string pbfPath, string cacheName, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
     {
         Guard.NotNull(pbfPath, nameof(pbfPath));
         Guard.NotNullOrWhiteSpace(cacheName, nameof(cacheName));
         Guard.NotNull(filter, nameof(filter));
-        Guard.Positive(stepLimit, nameof(stepLimit));
 
-        return LoadComplete(pbfPath, cacheName, request: null, filter, stepLimit, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName, request: null, filter, loadAllRelations: !lowMemoryMode);
     }
 
     private CompleteGeoObjects LoadComplete(
-        string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, int? stepLimit, bool loadAllRelations) =>
+        string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, bool loadAllRelations) =>
         _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (Low memory mode)"), () =>
         {
             var useCache = cacheName != null;
@@ -470,14 +466,8 @@ public sealed class OsmLoader
 
             var doneSteps = 1;
 
-            if (stepLimit != 1)
-                for (var step = 2; stepLimit == null || step <= stepLimit; step++)
-                {
-                    if (!LoadStep(pbfPath, cacheName, context, step))
-                        break;
-
-                    doneSteps = step;
-                }
+            while (LoadStep(pbfPath, cacheName, context, doneSteps + 1))
+                doneSteps++;
 
             _logger.Timed(LogLevel.Debug, "Sort missing ids", () =>
             {

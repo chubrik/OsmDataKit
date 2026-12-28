@@ -24,10 +24,4 @@ internal static class Guard
         if (count == 0)
             throw new ArgumentException("The collection cannot be empty.", paramName);
     }
-
-    public static void Positive(int? value, string paramName)
-    {
-        if (value <= 0)
-            throw new ArgumentOutOfRangeException(paramName, value, "The value must be positive.");
-    }
 }
