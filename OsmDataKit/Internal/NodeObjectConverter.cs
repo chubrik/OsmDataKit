@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-internal class NodeObjectConverter : GeoObjectConverter<NodeObject>
+internal sealed class NodeObjectConverter : GeoObjectConverter<NodeObject>
 {
     private const string _locationPropName = "l";
 

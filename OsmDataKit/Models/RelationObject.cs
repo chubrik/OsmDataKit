@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 
 [JsonConverter(typeof(RelationObjectConverter))]
-public class RelationObject : GeoObject
+public sealed class RelationObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Relation;
 

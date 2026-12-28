@@ -4,7 +4,7 @@ using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 
-public class RelationMemberRef
+public sealed class RelationMemberRef
 {
     public OsmGeoType Type { get; }
 

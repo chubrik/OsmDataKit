@@ -23,7 +23,7 @@ public abstract class GeoObject
     private static readonly IReadOnlyDictionary<string, string> _noTags =
         new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(0));
 
-    protected GeoObject(long id, IReadOnlyDictionary<string, string>? tags)
+    private protected GeoObject(long id, IReadOnlyDictionary<string, string>? tags)
     {
         if (id <= 0)
             throw new ArgumentOutOfRangeException(nameof(id));
@@ -32,7 +32,7 @@ public abstract class GeoObject
         Tags = tags?.Count > 0 ? tags : _noTags;
     }
 
-    protected GeoObject(OsmGeo osmGeo)
+    private protected GeoObject(OsmGeo osmGeo)
     {
         Guard.NotNull(osmGeo, nameof(osmGeo));
 

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 [JsonConverter(typeof(NodeObjectConverter))]
-public class NodeObject : GeoObject
+public sealed class NodeObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Node;
 

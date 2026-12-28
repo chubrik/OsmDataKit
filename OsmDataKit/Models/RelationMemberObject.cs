@@ -4,7 +4,7 @@ using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 
-public class RelationMemberObject
+public sealed class RelationMemberObject
 {
     public GeoObject Geo { get; }
 

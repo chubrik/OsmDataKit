@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-internal class WayObjectConverter : GeoObjectConverter<WayObject>
+internal sealed class WayObjectConverter : GeoObjectConverter<WayObject>
 {
     private const string _nodeIdsPropName = "n";
 

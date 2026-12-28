@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-internal class RelationObjectConverter : GeoObjectConverter<RelationObject>
+internal sealed class RelationObjectConverter : GeoObjectConverter<RelationObject>
 {
     private const string _membersPropName = "m";
     private const string _memberTypePropName = "t";

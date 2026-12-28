@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 
 [JsonConverter(typeof(WayObjectConverter))]
-public class WayObject : GeoObject
+public sealed class WayObject : GeoObject
 {
     public override OsmGeoType Type => OsmGeoType.Way;
 
