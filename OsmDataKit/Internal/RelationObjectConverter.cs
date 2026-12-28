@@ -19,14 +19,14 @@ internal class RelationObjectConverter : GeoObjectConverter<RelationObject>
 
         long relationId = 0;
         Dictionary<string, string>? tags = null;
-        var memberInfos = new List<RelationMemberInfo>();
+        var memberRefs = new List<RelationMemberRef>();
 
         for (; ; )
         {
             reader.Read();
 
             if (reader.TokenType == JsonTokenType.EndObject)
-                return new RelationObject(relationId, memberInfos, tags);
+                return new RelationObject(relationId, memberRefs, tags);
 
             if (reader.TokenType != JsonTokenType.PropertyName)
                 throw new InvalidOperationException();
@@ -68,7 +68,7 @@ internal class RelationObjectConverter : GeoObjectConverter<RelationObject>
 
                             if (reader.TokenType == JsonTokenType.EndObject)
                             {
-                                memberInfos.Add(new RelationMemberInfo(memberType!.Value, memberId, memberRole));
+                                memberRefs.Add(new RelationMemberRef(memberType!.Value, memberId, memberRole));
                                 break;
                             }
 

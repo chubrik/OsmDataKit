@@ -15,7 +15,7 @@ public class RelationObject : GeoObject
 
     public IReadOnlyList<RelationMemberObject> Members { get; private set; } = Array.Empty<RelationMemberObject>();
 
-    public IReadOnlyList<RelationMemberInfo> MissingMembers { get; private set; } = Array.Empty<RelationMemberInfo>();
+    public IReadOnlyList<RelationMemberRef> MissingMembers { get; private set; } = Array.Empty<RelationMemberRef>();
 
     public override bool IsFullyLoaded() =>
         this.SelfAndDescendants()
@@ -32,17 +32,17 @@ public class RelationObject : GeoObject
     }
 
     public RelationObject(
-        long id, IReadOnlyList<RelationMemberInfo> memberInfos, IReadOnlyDictionary<string, string>? tags = null)
+        long id, IReadOnlyList<RelationMemberRef> memberRefs, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
-        Guard.NotNull(memberInfos, nameof(memberInfos));
+        Guard.NotNull(memberRefs, nameof(memberRefs));
 
-        MissingMembers = memberInfos;
+        MissingMembers = memberRefs;
     }
 
     public RelationObject(Relation relation) : base(Guard.NotNull(relation, nameof(relation)))
     {
-        MissingMembers = relation.Members.Select(i => new RelationMemberInfo(i)).ToList();
+        MissingMembers = relation.Members.Select(i => new RelationMemberRef(i)).ToList();
     }
 
     internal void FillMembers(IReadOnlyList<RelationMemberObject> members)
@@ -53,11 +53,11 @@ public class RelationObject : GeoObject
 
         if (members.Count == MissingMembers.Count)
         {
-            MissingMembers = Array.Empty<RelationMemberInfo>();
+            MissingMembers = Array.Empty<RelationMemberRef>();
             return;
         }
 
-        var missingDict = new Dictionary<(string? role, OsmGeoType type, long id), RelationMemberInfo>(members.Count);
+        var missingDict = new Dictionary<(string? role, OsmGeoType type, long id), RelationMemberRef>(members.Count);
 
         foreach (var missingMember in MissingMembers)
             if (!missingDict.ContainsKey((missingMember.Role, missingMember.Type, missingMember.Id)))

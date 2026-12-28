@@ -641,27 +641,27 @@ public sealed class OsmLoader
             {
                 var members = new List<RelationMemberObject>(relation.MissingMembers.Count);
 
-                foreach (var memberInfo in relation.MissingMembers)
-                    switch (memberInfo.Type)
+                foreach (var memberRef in relation.MissingMembers)
+                    switch (memberRef.Type)
                     {
                         case OsmGeoType.Node:
 
-                            if (allNodes.TryGetValue(memberInfo.Id, out var node))
-                                members.Add(new RelationMemberObject(node, memberInfo.Role));
+                            if (allNodes.TryGetValue(memberRef.Id, out var node))
+                                members.Add(new RelationMemberObject(node, memberRef.Role));
 
                             break;
 
                         case OsmGeoType.Way:
 
-                            if (allWays.TryGetValue(memberInfo.Id, out var way))
-                                members.Add(new RelationMemberObject(way, memberInfo.Role));
+                            if (allWays.TryGetValue(memberRef.Id, out var way))
+                                members.Add(new RelationMemberObject(way, memberRef.Role));
 
                             break;
 
                         case OsmGeoType.Relation:
 
-                            if (allRelations.TryGetValue(memberInfo.Id, out var childRelation))
-                                members.Add(new RelationMemberObject(childRelation, memberInfo.Role));
+                            if (allRelations.TryGetValue(memberRef.Id, out var childRelation))
+                                members.Add(new RelationMemberObject(childRelation, memberRef.Role));
 
                             break;
 

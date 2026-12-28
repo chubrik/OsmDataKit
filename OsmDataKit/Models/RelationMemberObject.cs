@@ -8,11 +8,11 @@ public class RelationMemberObject
 {
     public GeoObject Geo { get; }
 
-    public string? Role { get; }
-
     public OsmGeoType Type => Geo.Type;
 
     public long Id => Geo.Id;
+
+    public string? Role { get; }
 
     public string Url => Geo.Url;
 

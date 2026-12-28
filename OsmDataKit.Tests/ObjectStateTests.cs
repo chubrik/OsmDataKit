@@ -101,7 +101,7 @@ public class ObjectStateTests
         var node = new NodeObject(1, 1f, 1f);
 
         GeoObject[] loaded = { node, new WayObject(10, new[] { node }) };
-        GeoObject[] notLoaded = { new WayObject(11, new long[] { 1 }), new RelationObject(20, new[] { new RelationMemberInfo(OsmGeoType.Node, 1, null) }) };
+        GeoObject[] notLoaded = { new WayObject(11, new long[] { 1 }), new RelationObject(20, new[] { new RelationMemberRef(OsmGeoType.Node, 1, null) }) };
 
         Assert.IsTrue(loaded.All(i => i.IsFullyLoaded()));
         Assert.IsFalse(notLoaded.Any(i => i.IsFullyLoaded()));

@@ -4,7 +4,7 @@ using OsmDataKit.Internal;
 using OsmSharp;
 using System;
 
-public class RelationMemberInfo
+public class RelationMemberRef
 {
     public OsmGeoType Type { get; }
 
@@ -14,7 +14,7 @@ public class RelationMemberInfo
 
     public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
 
-    public RelationMemberInfo(OsmGeoType type, long id, string? role)
+    public RelationMemberRef(OsmGeoType type, long id, string? role)
     {
         if (id <= 0)
             throw new ArgumentOutOfRangeException(nameof(id));
@@ -26,7 +26,7 @@ public class RelationMemberInfo
             Role = role;
     }
 
-    public RelationMemberInfo(RelationMember member)
+    public RelationMemberRef(RelationMember member)
     {
         Guard.NotNull(member, nameof(member));
 
@@ -37,7 +37,7 @@ public class RelationMemberInfo
             Role = member.Role;
     }
 
-    public static Func<RelationMemberInfo, string> StringFormatter
+    public static Func<RelationMemberRef, string> StringFormatter
     {
         get;
         set => field = Guard.NotNull(value, nameof(value));

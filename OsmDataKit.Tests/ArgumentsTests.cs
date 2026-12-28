@@ -51,13 +51,13 @@ public class ArgumentsTests
         ("nodeIds", () => new WayObject(1, (IReadOnlyList<long>)null!)),
         ("relation", () => new RelationObject(null!)),
         ("members", () => new RelationObject(1, (IReadOnlyList<RelationMemberObject>)null!)),
-        ("memberInfos", () => new RelationObject(1, (IReadOnlyList<RelationMemberInfo>)null!)),
-        ("member", () => new RelationMemberInfo(null!)),
+        ("memberRefs", () => new RelationObject(1, (IReadOnlyList<RelationMemberRef>)null!)),
+        ("member", () => new RelationMemberRef(null!)),
         ("geo", () => new RelationMemberObject(null!, "role")),
         ("key", () => new NodeObject(1, 1f, 1f).SetTag(null!, "value")),
         ("value", () => new NodeObject(1, 1f, 1f).SetTag("key", null!)),
         ("value", () => GeoObject.StringFormatter = null!),
-        ("value", () => RelationMemberInfo.StringFormatter = null!),
+        ("value", () => RelationMemberRef.StringFormatter = null!),
         ("value", () => RelationMemberObject.StringFormatter = null!),
 
         ("completeGeos", () => ((CompleteGeoObjects)null!).RootObjects()),
@@ -101,7 +101,7 @@ public class ArgumentsTests
         ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _filter, stepLimit: 0)),
         ("stepLimit", () => _loader.LoadCompleteObjects(PbfPath, CacheName, _request, stepLimit: 0)),
         ("id", () => new NodeObject(0, 1f, 1f)),
-        ("id", () => new RelationMemberInfo(OsmGeoType.Node, 0, "role")),
+        ("id", () => new RelationMemberRef(OsmGeoType.Node, 0, "role")),
     };
 
     [TestMethod]
