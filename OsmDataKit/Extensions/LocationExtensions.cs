@@ -6,40 +6,73 @@ using System.Collections.Generic;
 
 public static class LocationExtensions
 {
+    private const long _halfCircle = 180L * Location.Scale;
+    private const long _circle = 360L * Location.Scale;
+
+    // Returns the center of the bounding box
     public static Location CenterLocation(this IEnumerable<Location> locations)
     {
         Guard.NotNull(locations);
 
-        var minLat = double.NaN;
-        var maxLat = double.NaN;
-        var minLng = double.NaN;
-        var maxLng = double.NaN;
+        var minLat = int.MaxValue;
+        var maxLat = int.MinValue;
+        var minLng = long.MaxValue;
+        var maxLng = long.MinValue;
 
         foreach (var location in locations)
         {
-            if (double.IsNaN(minLat))
-            {
-                minLat = maxLat = location.Latitude;
-                minLng = maxLng = location.Longitude;
-                continue;
-            }
+            var lat = location.ScaledLatitude;
+            long lng = location.ScaledLongitude;
 
-            if (minLat > location.Latitude)
-                minLat = location.Latitude;
-            else
-            if (maxLat < location.Latitude)
-                maxLat = location.Latitude;
+            if (minLat > lat)
+                minLat = lat;
 
-            if (minLng > location.Longitude)
-                minLng = location.Longitude;
-            else
-            if (maxLng < location.Longitude)
-                maxLng = location.Longitude;
+            if (maxLat < lat)
+                maxLat = lat;
+
+            if (minLng > lng)
+                minLng = lng;
+
+            if (maxLng < lng)
+                maxLng = lng;
         }
 
-        if (double.IsNaN(minLat))
+        if (minLat == int.MaxValue)
             throw new ArgumentException("The collection cannot be empty.", nameof(locations));
 
-        return new Location((minLat + maxLat) / 2, (minLng + maxLng) / 2);
+        // Such a wide object most likely crosses the 180th meridian,
+        // so it is measured again with western longitudes moved 360 degrees east
+        if (maxLng - minLng > _halfCircle)
+        {
+            var minMovedLng = long.MaxValue;
+            var maxMovedLng = long.MinValue;
+
+            foreach (var location in locations)
+            {
+                long lng = location.ScaledLongitude;
+
+                if (lng < 0)
+                    lng += _circle;
+
+                if (minMovedLng > lng)
+                    minMovedLng = lng;
+
+                if (maxMovedLng < lng)
+                    maxMovedLng = lng;
+            }
+
+            if (maxMovedLng - minMovedLng < maxLng - minLng)
+            {
+                minLng = minMovedLng;
+                maxLng = maxMovedLng;
+            }
+        }
+
+        var centerLng = (minLng + maxLng) / 2;
+
+        if (centerLng > _halfCircle)
+            centerLng -= _circle;
+
+        return Location.FromScaled((int)(((long)minLat + maxLat) / 2), (int)centerLng);
     }
 }

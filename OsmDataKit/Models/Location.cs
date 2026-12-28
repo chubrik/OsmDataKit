@@ -31,6 +31,15 @@ public readonly struct Location : IEquatable<Location>
             throw new ArgumentOutOfRangeException(nameof(longitude));
     }
 
+    private Location(int scaledLatitude, int scaledLongitude)
+    {
+        ScaledLatitude = scaledLatitude;
+        ScaledLongitude = scaledLongitude;
+    }
+
+    internal static Location FromScaled(int scaledLatitude, int scaledLongitude) =>
+        new(scaledLatitude, scaledLongitude);
+
     #region Equals
 
     public bool Equals(Location other) =>
