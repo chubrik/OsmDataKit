@@ -22,8 +22,12 @@ public class RelationMemberObject
         Role = role;
     }
 
-    public static Func<RelationMemberObject, string> StringFormatter =
-        member => member.Role + " - " + member.Geo.ToString();
+    public static Func<RelationMemberObject, string> StringFormatter
+    {
+        get;
+        set => field = Guard.NotNull(value, nameof(value));
+    }
+    = member => member.Role + " - " + member.Geo.ToString();
 
     public override string ToString() => StringFormatter(this);
 }

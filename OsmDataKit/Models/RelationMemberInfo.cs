@@ -37,8 +37,12 @@ public class RelationMemberInfo
             Role = member.Role;
     }
 
-    public static Func<RelationMemberInfo, string> StringFormatter =
-        member => member.Role + " - " + member.Type.ToString()[0] + member.Id.ToString();
+    public static Func<RelationMemberInfo, string> StringFormatter
+    {
+        get;
+        set => field = Guard.NotNull(value, nameof(value));
+    }
+    = member => member.Role + " - " + member.Type.ToString()[0] + member.Id.ToString();
 
     public override string ToString() => StringFormatter(this);
 }

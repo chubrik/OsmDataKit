@@ -56,6 +56,9 @@ public class ArgumentsTests
         ("geo", () => new RelationMemberObject(null!, "role")),
         ("key", () => new NodeObject(1, 1f, 1f).SetTag(null!, "value")),
         ("value", () => new NodeObject(1, 1f, 1f).SetTag("key", null!)),
+        ("value", () => GeoObject.StringFormatter = null!),
+        ("value", () => RelationMemberInfo.StringFormatter = null!),
+        ("value", () => RelationMemberObject.StringFormatter = null!),
 
         ("completeGeos", () => ((CompleteGeoObjects)null!).RootObjects()),
         ("completeGeos", () => ((CompleteGeoObjects)null!).AllNodes()),

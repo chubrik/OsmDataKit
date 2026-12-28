@@ -63,17 +63,21 @@ public abstract class GeoObject
 
     private static readonly string[] _nameTags = new[] { "name:en", "int_name", "name", "name:ru" };
 
-    public static Func<GeoObject, string> StringFormatter =
-        geo =>
-        {
-            var attr = geo.Type.ToString()[0] + geo.Id.ToString();
+    public static Func<GeoObject, string> StringFormatter
+    {
+        get;
+        set => field = Guard.NotNull(value, nameof(value));
+    }
+    = geo =>
+    {
+        var attr = geo.Type.ToString()[0] + geo.Id.ToString();
 
-            foreach (var nameTag in _nameTags)
-                if (geo.Tags.TryGetValue(nameTag, out var name) && !string.IsNullOrWhiteSpace(name))
-                    return attr + " - " + name.Trim();
+        foreach (var nameTag in _nameTags)
+            if (geo.Tags.TryGetValue(nameTag, out var name) && !string.IsNullOrWhiteSpace(name))
+                return attr + " - " + name.Trim();
 
-            return attr;
-        };
+        return attr;
+    };
 
     public override string ToString() => StringFormatter(this);
 }
