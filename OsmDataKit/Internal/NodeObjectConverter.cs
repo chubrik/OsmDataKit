@@ -70,9 +70,50 @@ internal class NodeObjectConverter : GeoObjectConverter<NodeObject>
         WriteTagsJson(writer, value);
         writer.WritePropertyName(_locationPropName);
         writer.WriteStartArray();
-        writer.WriteNumberValue(value.Latitude);
-        writer.WriteNumberValue(value.Longitude);
+        WriteCoordinate(writer, value.Location.ScaledLatitude);
+        WriteCoordinate(writer, value.Location.ScaledLongitude);
         writer.WriteEndArray();
         writer.WriteEndObject();
+    }
+
+    // Writes digits of the scaled integer itself instead of calling WriteNumberValue(double).
+    // On .NET Framework the standard formatting gives 17 significant digits ("-58.880675599999996"),
+    // which pollutes the cache and makes it 1.5 times larger. On modern .NET the digits are the same,
+    // but this is 4 times faster (8 times on .NET Framework).
+    private static void WriteCoordinate(Utf8JsonWriter writer, int scaled)
+    {
+        Span<byte> buffer = stackalloc byte[12];
+        var position = buffer.Length;
+        var abs = (uint)Math.Abs(scaled);
+        var whole = abs / Location.Scale;
+        var fraction = abs % Location.Scale;
+
+        if (fraction != 0)
+        {
+            var digits = 7;
+
+            for (; fraction % 10 == 0; digits--)
+                fraction /= 10;
+
+            for (; digits > 0; digits--)
+            {
+                buffer[--position] = (byte)('0' + fraction % 10);
+                fraction /= 10;
+            }
+
+            buffer[--position] = (byte)'.';
+        }
+
+        do
+        {
+            buffer[--position] = (byte)('0' + whole % 10);
+            whole /= 10;
+        }
+        while (whole != 0);
+
+        if (scaled < 0)
+            buffer[--position] = (byte)'-';
+
+        writer.WriteRawValue(buffer.Slice(position), skipInputValidation: true);
     }
 }

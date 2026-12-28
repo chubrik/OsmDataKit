@@ -1,39 +1,45 @@
 ﻿namespace OsmDataKit;
 
 using System;
-using System.Runtime.CompilerServices;
 
-public struct Location
+public readonly struct Location : IEquatable<Location>
 {
-    public float Latitude { get; }
+    // OSM stores coordinates as integers in units of 1e-7 degrees
+    internal const int Scale = 10_000_000;
 
-    public float Longitude { get; }
+    internal int ScaledLatitude { get; }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal int ScaledLongitude { get; }
+
+    public double Latitude => (double)ScaledLatitude / Scale;
+
+    public double Longitude => (double)ScaledLongitude / Scale;
+
     public Location(double latitude, double longitude)
-        : this((float)latitude, (float)longitude) { }
-
-    public Location(float latitude, float longitude)
     {
+        // OsmSharp returns about a third of coordinates with a binary tail ("53.904539800000006"
+        // instead of "53.9045398"), so they are rounded back to the values stored in OSM
+
         if (latitude >= -90 && latitude <= 90)
-            Latitude = latitude;
+            ScaledLatitude = (int)Math.Round(latitude * Scale);
         else
             throw new ArgumentOutOfRangeException(nameof(latitude));
 
         if (longitude >= -180 && longitude <= 180)
-            Longitude = longitude;
+            ScaledLongitude = (int)Math.Round(longitude * Scale);
         else
             throw new ArgumentOutOfRangeException(nameof(longitude));
     }
 
     #region Equals
 
-    public override bool Equals(object? obj) =>
-        obj is Location objLocation &&
-        Latitude == objLocation.Latitude &&
-        Longitude == objLocation.Longitude;
+    public bool Equals(Location other) =>
+        ScaledLatitude == other.ScaledLatitude &&
+        ScaledLongitude == other.ScaledLongitude;
 
-    public override int GetHashCode() => HashCode.Combine(Latitude, Longitude);
+    public override bool Equals(object? obj) => obj is Location other && Equals(other);
+
+    public override int GetHashCode() => HashCode.Combine(ScaledLatitude, ScaledLongitude);
 
     public static bool operator ==(Location left, Location right) => left.Equals(right);
 

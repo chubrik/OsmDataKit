@@ -102,8 +102,8 @@ public class CyclicRelationsTests
         AssertIds(new long[] { 1, 2 }, relation.AllChildNodes());
         AssertIds(new long[] { 20, 21 }, geos.AllRelations());
         Assert.IsTrue(relation.IsFullyLoaded());
-        Assert.AreEqual(1.5f, relation.CenterLocation().Latitude, 0.00001f);
-        Assert.AreEqual(1.5f, relation.CenterLocation().Longitude, 0.00001f);
+        Assert.AreEqual(1.5, relation.CenterLocation().Latitude);
+        Assert.AreEqual(1.5, relation.CenterLocation().Longitude);
     }
 
     private static Relation Relation(long id, params RelationMember[] members) =>

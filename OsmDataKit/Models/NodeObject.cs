@@ -12,21 +12,14 @@ public class NodeObject : GeoObject
 
     public Location Location { get; }
 
-    public float Latitude => Location.Latitude;
+    public double Latitude => Location.Latitude;
 
-    public float Longitude => Location.Longitude;
+    public double Longitude => Location.Longitude;
 
     public override bool IsFullyLoaded() => true;
 
     public NodeObject(
         long id, double latitude, double longitude, IReadOnlyDictionary<string, string>? tags = null)
-        : base(id, tags)
-    {
-        Location = new Location(latitude, longitude);
-    }
-
-    public NodeObject(
-        long id, float latitude, float longitude, IReadOnlyDictionary<string, string>? tags = null)
         : base(id, tags)
     {
         Location = new Location(latitude, longitude);

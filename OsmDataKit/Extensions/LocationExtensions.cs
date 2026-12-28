@@ -10,14 +10,14 @@ public static class LocationExtensions
     {
         Guard.NotNull(locations, nameof(locations));
 
-        var minLat = float.NaN;
-        var maxLat = float.NaN;
-        var minLng = float.NaN;
-        var maxLng = float.NaN;
+        var minLat = double.NaN;
+        var maxLat = double.NaN;
+        var minLng = double.NaN;
+        var maxLng = double.NaN;
 
         foreach (var location in locations)
         {
-            if (float.IsNaN(minLat))
+            if (double.IsNaN(minLat))
             {
                 minLat = maxLat = location.Latitude;
                 minLng = maxLng = location.Longitude;
@@ -37,7 +37,7 @@ public static class LocationExtensions
                 maxLng = location.Longitude;
         }
 
-        if (float.IsNaN(minLat))
+        if (double.IsNaN(minLat))
             throw new ArgumentException("The collection cannot be empty.", nameof(locations));
 
         return new Location((minLat + maxLat) / 2, (minLng + maxLng) / 2);

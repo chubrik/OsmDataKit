@@ -20,6 +20,13 @@ internal static class SyntheticPbf
             geo.TimeStamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             geo.Visible = true;
             geo.Tags ??= new TagsCollection();
+
+            // PBF writer truncates coordinates to 1e-7 degrees instead of rounding them
+            if (geo is Node node)
+            {
+                node.Latitude += Math.Sign(node.Latitude!.Value) * 4e-8;
+                node.Longitude += Math.Sign(node.Longitude!.Value) * 4e-8;
+            }
         }
 
         var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.osm.pbf");
