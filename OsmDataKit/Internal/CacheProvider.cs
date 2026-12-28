@@ -55,7 +55,7 @@ internal sealed class CacheProvider
 
         _logger.Timed(LogLevel.Information, $"Write cache file \"{path}\"", () =>
         {
-            var dirPath = Path.GetFullPath(path + @"\..");
+            var dirPath = Path.GetDirectoryName(Path.GetFullPath(path))!;
 
             if (!Directory.Exists(dirPath))
             {
@@ -117,5 +117,5 @@ internal sealed class CacheProvider
     }
 
     private string CachePath(string cacheName) =>
-        @$"{_directory}\{cacheName}.json";
+        Path.Combine(_directory, cacheName + ".json");
 }
