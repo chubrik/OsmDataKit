@@ -21,12 +21,12 @@ public class ArgumentsTests
 
     private static readonly (string paramName, Action action)[] _nullArguments =
     [
-        ("pbfPath", () => _loader.ValidateSource(null!)),
+        ("sourcePath", () => _loader.ValidateSource(null!)),
 
-        ("pbfPath", () => _loader.LoadObjects(null!, _filter)),
-        ("pbfPath", () => _loader.LoadObjects(null!, _request)),
-        ("pbfPath", () => _loader.LoadObjects(null!, CacheName, _filter)),
-        ("pbfPath", () => _loader.LoadObjects(null!, CacheName, _request)),
+        ("sourcePath", () => _loader.LoadObjects(null!, _filter)),
+        ("sourcePath", () => _loader.LoadObjects(null!, _request)),
+        ("sourcePath", () => _loader.LoadObjects(null!, CacheName, _filter)),
+        ("sourcePath", () => _loader.LoadObjects(null!, CacheName, _request)),
         ("cacheName", () => _loader.LoadObjects(PbfPath, null!, _filter)),
         ("cacheName", () => _loader.LoadObjects(PbfPath, null!, _request)),
         ("filter", () => _loader.LoadObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
@@ -34,10 +34,10 @@ public class ArgumentsTests
         ("request", () => _loader.LoadObjects(PbfPath, (GeoRequest)null!)),
         ("request", () => _loader.LoadObjects(PbfPath, CacheName, (GeoRequest)null!)),
 
-        ("pbfPath", () => _loader.LoadCompleteObjects(null!, _filter)),
-        ("pbfPath", () => _loader.LoadCompleteObjects(null!, _request)),
-        ("pbfPath", () => _loader.LoadCompleteObjects(null!, CacheName, _filter)),
-        ("pbfPath", () => _loader.LoadCompleteObjects(null!, CacheName, _request)),
+        ("sourcePath", () => _loader.LoadCompleteObjects(null!, _filter)),
+        ("sourcePath", () => _loader.LoadCompleteObjects(null!, _request)),
+        ("sourcePath", () => _loader.LoadCompleteObjects(null!, CacheName, _filter)),
+        ("sourcePath", () => _loader.LoadCompleteObjects(null!, CacheName, _request)),
         ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, null!, _filter)),
         ("cacheName", () => _loader.LoadCompleteObjects(PbfPath, null!, _request)),
         ("filter", () => _loader.LoadCompleteObjects(PbfPath, (Func<OsmGeo, bool>)null!)),
