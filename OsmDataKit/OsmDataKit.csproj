@@ -1,8 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <DebugType>embedded</DebugType>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>4.0.0-preview.3</Version>
     <Authors>Arkadi Chubrik</Authors>
-    <Copyright>© 2018 Arkadi Chubrik</Copyright>
+    <Copyright>© 2018–2026 Arkadi Chubrik</Copyright>
     <Description>Loads complete nested geo objects from OSM PBF files, with low memory usage and result caching.</Description>
     <PackageTags>osm;openstreetmap;pbf;osm-pbf;geo;gis;geodata;map;osmsharp</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
@@ -10,8 +18,6 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/chubrik/OsmDataKit</PackageProjectUrl>
     <RepositoryUrl>https://github.com/chubrik/OsmDataKit</RepositoryUrl>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>4.0.0-preview.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,13 +26,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.*" />
-    <PackageReference Include="OsmSharp" Version="6.*" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
+    <PackageReference Include="OsmSharp" Version="6.2.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)'=='netstandard2.0'">
-    <PackageReference Include="Microsoft.Bcl.HashCode" Version="1.*" />
-    <PackageReference Include="System.Text.Json" Version="10.*" />
+    <PackageReference Include="Microsoft.Bcl.HashCode" Version="1.1.1" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
 
 </Project>

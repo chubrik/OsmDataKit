@@ -27,7 +27,7 @@ public sealed class RelationMemberRef
     /// <summary>
     /// The address of the member on openstreetmap.org.
     /// </summary>
-    public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
+    public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLowerInvariant()}/{Id}";
 
     /// <summary>
     /// Creates a reference to a member of a relation.

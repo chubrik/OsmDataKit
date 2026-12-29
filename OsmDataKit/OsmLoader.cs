@@ -80,7 +80,7 @@ public sealed class OsmLoader
 
                     if (osmGeo.Type > prevType)
                     {
-                        _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLower());
+                        _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLowerInvariant());
                         thisCount = 0;
                         prevType = osmGeo.Type;
                         prevId = 0;
@@ -123,7 +123,7 @@ public sealed class OsmLoader
                 }
             }
 
-            _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLower());
+            _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLowerInvariant());
             _logger.LogInformation("{Count} total entries", totalCount);
 
             if (noIdCount > 0)

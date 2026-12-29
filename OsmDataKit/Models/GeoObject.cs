@@ -30,7 +30,7 @@ public abstract class GeoObject
     /// <summary>
     /// The address of the object on openstreetmap.org.
     /// </summary>
-    public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
+    public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLowerInvariant()}/{Id}";
 
     /// <summary>
     /// Tells whether all the nested objects are loaded, at any depth.

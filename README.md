@@ -41,7 +41,7 @@ but OsmSharp returns about a third of them with a tail: `53.904539800000006` ins
 <br><br><br>
 
 ## <a name="install"></a>Install
-    PM> Install-Package OsmDataKit
+    dotnet add package OsmDataKit
 <br>
 
 ## <a name="usage"></a>Usage
