@@ -163,6 +163,11 @@ using OsmDataKit.Logging;
 
 var loader = new OsmLoader(logger: new OsmConsoleLogger());
 ```
+
+### Repeated IDs
+If an ID is repeated in the file, only the first entry is loaded, and the rest are skipped with a warning in the log.
+So a history file (`.osh.pbf`) is loaded without a crash, but the result is the earliest version of each object,
+including the objects deleted later.
 <br>
 
 ## <a name="projects"></a>Projects

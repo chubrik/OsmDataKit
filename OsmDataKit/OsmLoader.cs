@@ -47,7 +47,7 @@ public sealed class OsmLoader
 
     /// <summary>
     /// Reads the whole file and logs the number of its entries and the problems found:
-    /// unsorted entries, entries without an ID, ways without nodes,
+    /// unsorted entries, entries without an ID or with a repeated ID, ways without nodes,
     /// relations without members or with members without a role.
     /// </summary>
     /// <param name="pbfPath">The path to the OSM PBF file.</param>
@@ -64,6 +64,7 @@ public sealed class OsmLoader
             long thisCount = 0;
             long totalCount = 0;
             var noIdCount = 0;
+            var duplicateCount = 0;
             var wayNoNodesCount = 0;
             var relNoMembersCount = 0;
             var relNoRoleCount = 0;
@@ -94,6 +95,9 @@ public sealed class OsmLoader
                             _logger.LogWarning(
                                 "Entries are not sorted: was {PrevType}-{PrevId}, then {Type}-{Id}",
                                 prevType, prevId, osmGeo.Type, id);
+                        else
+                        if (id == prevId)
+                            duplicateCount++;
 
                         prevId = id;
                     }
@@ -124,6 +128,9 @@ public sealed class OsmLoader
 
             if (noIdCount > 0)
                 _logger.LogWarning("{Count} entries have no ID", noIdCount);
+
+            if (duplicateCount > 0)
+                _logger.LogWarning("{Count} entries have a repeated ID", duplicateCount);
 
             if (wayNoNodesCount > 0)
                 _logger.LogWarning("{Count} ways have no nodes", wayNoNodesCount);
@@ -200,6 +207,7 @@ public sealed class OsmLoader
             var loadedWays = new Dictionary<long, WayObject>();
             var loadedRelations = new Dictionary<long, RelationObject>();
             var allRelations = loadAllRelations ? new Dictionary<long, RelationObject>() : null;
+            var duplicateCount = 0;
 
             using (var stream = File.OpenRead(pbfPath))
             {
@@ -208,20 +216,31 @@ public sealed class OsmLoader
                 foreach (var osmGeo in source)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    var id = osmGeo.Id!.Value;
 
                     switch (osmGeo.Type)
                     {
                         case OsmGeoType.Node:
 
                             if (filter(osmGeo))
-                                loadedNodes.Add(osmGeo.Id!.Value, new NodeObject((Node)osmGeo));
+                            {
+                                if (loadedNodes.ContainsKey(id))
+                                    duplicateCount++;
+                                else
+                                    loadedNodes.Add(id, new NodeObject((Node)osmGeo));
+                            }
 
                             break;
 
                         case OsmGeoType.Way:
 
                             if (filter(osmGeo))
-                                loadedWays.Add(osmGeo.Id!.Value, new WayObject((Way)osmGeo));
+                            {
+                                if (loadedWays.ContainsKey(id))
+                                    duplicateCount++;
+                                else
+                                    loadedWays.Add(id, new WayObject((Way)osmGeo));
+                            }
 
                             break;
 
@@ -229,10 +248,23 @@ public sealed class OsmLoader
                             RelationObject? relation = null;
 
                             if (loadAllRelations)
-                                allRelations!.Add(osmGeo.Id!.Value, relation = new RelationObject((Relation)osmGeo));
+                            {
+                                if (allRelations!.ContainsKey(id))
+                                {
+                                    duplicateCount++;
+                                    break;
+                                }
+
+                                allRelations.Add(id, relation = new RelationObject((Relation)osmGeo));
+                            }
 
                             if (filter(osmGeo))
-                                loadedRelations.Add(osmGeo.Id!.Value, relation ?? new RelationObject((Relation)osmGeo));
+                            {
+                                if (loadedRelations.ContainsKey(id))
+                                    duplicateCount++;
+                                else
+                                    loadedRelations.Add(id, relation ?? new RelationObject((Relation)osmGeo));
+                            }
 
                             break;
 
@@ -241,6 +273,8 @@ public sealed class OsmLoader
                     }
                 }
             }
+
+            LogDuplicates(duplicateCount);
 
             _logger.LogInformation(
                 "Loaded: {Nodes} nodes, {Ways} ways, {Relations} relations",
@@ -328,6 +362,7 @@ public sealed class OsmLoader
             var allRelations = loadAllRelations ? new Dictionary<long, RelationObject>() : null;
             List<long>? missingNodeIds = null;
             List<long>? missingWayIds = null;
+            var duplicateCount = 0;
 
             using (var stream = File.OpenRead(pbfPath))
             {
@@ -355,6 +390,12 @@ public sealed class OsmLoader
 
                                 if (requestNodeIds.Contains(id))
                                 {
+                                    if (loadedNodes.ContainsKey(id))
+                                    {
+                                        duplicateCount++;
+                                        continue;
+                                    }
+
                                     loadedNodes.Add(id, new NodeObject((Node)osmGeo));
 
                                     if (loadedNodes.Count < requestNodeIds.Count)
@@ -391,6 +432,12 @@ public sealed class OsmLoader
 
                                 if (requestWayIds.Contains(id))
                                 {
+                                    if (loadedWays.ContainsKey(id))
+                                    {
+                                        duplicateCount++;
+                                        continue;
+                                    }
+
                                     loadedWays.Add(id, new WayObject((Way)osmGeo));
 
                                     if (loadedWays.Count < requestWayIds.Count)
@@ -419,10 +466,24 @@ public sealed class OsmLoader
                             RelationObject? relation = null;
 
                             if (loadAllRelations)
-                                allRelations!.Add(id, relation = new RelationObject((Relation)osmGeo));
+                            {
+                                if (allRelations!.ContainsKey(id))
+                                {
+                                    duplicateCount++;
+                                    continue;
+                                }
+
+                                allRelations.Add(id, relation = new RelationObject((Relation)osmGeo));
+                            }
 
                             if (requestRelationIds.Contains(id))
                             {
+                                if (loadedRelations.ContainsKey(id))
+                                {
+                                    duplicateCount++;
+                                    continue;
+                                }
+
                                 loadedRelations.Add(id, relation ?? new RelationObject((Relation)osmGeo));
 
                                 if (!loadAllRelations && loadedRelations.Count == requestRelationIds.Count)
@@ -438,6 +499,8 @@ public sealed class OsmLoader
             }
 
             Complete:
+
+            LogDuplicates(duplicateCount);
 
             // The file may end before the next type is reached
             missingNodeIds ??= GetMissingIds("nodes", requestNodeIds, loadedNodes);
@@ -462,6 +525,14 @@ public sealed class OsmLoader
 
             return context;
         });
+    }
+
+    // An ID can be repeated in a history file or in a merge of overlapping extracts.
+    // Only the first entry is loaded.
+    private void LogDuplicates(int duplicateCount)
+    {
+        if (duplicateCount > 0)
+            _logger.LogWarning("{Count} entries with a repeated ID skipped", duplicateCount);
     }
 
     private List<long> GetMissingIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
