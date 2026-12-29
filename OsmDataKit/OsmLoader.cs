@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 public sealed class OsmLoader
 {
@@ -31,7 +32,7 @@ public sealed class OsmLoader
 
     #region Validate
 
-    public void ValidateSource(string pbfPath)
+    public void ValidateSource(string pbfPath, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
 
@@ -52,6 +53,7 @@ public sealed class OsmLoader
 
                 foreach (var osmGeo in osmSource)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     totalCount++;
 
                     if (osmGeo.Type > previousType)
@@ -117,24 +119,28 @@ public sealed class OsmLoader
 
     #region Load objects
 
-    public GeoObjects LoadObjects(string pbfPath, Func<OsmGeo, bool> filter)
+    public GeoObjects LoadObjects(
+        string pbfPath, Func<OsmGeo, bool> filter, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNull(filter);
 
-        return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false));
+        return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false, cancellationToken));
     }
 
-    public GeoObjects LoadObjects(string pbfPath, string cacheName, Func<OsmGeo, bool> filter)
+    public GeoObjects LoadObjects(
+        string pbfPath, string cacheName, Func<OsmGeo, bool> filter, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNullOrWhiteSpace(cacheName);
         Guard.NotNull(filter);
 
-        return new(Load(pbfPath, cacheName, filter, loadAllRelations: false));
+        return new(Load(pbfPath, cacheName, filter, loadAllRelations: false, cancellationToken));
     }
 
-    private GeoContext Load(string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations) =>
+    private GeoContext Load(
+        string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations,
+        CancellationToken cancellationToken) =>
         _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
@@ -152,6 +158,9 @@ public sealed class OsmLoader
                 var source = new PBFOsmStreamSource(fileStream);
 
                 foreach (var osmGeo in source)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
                     switch (osmGeo.Type)
                     {
                         case OsmGeoType.Node:
@@ -182,6 +191,7 @@ public sealed class OsmLoader
                         default:
                             throw new InvalidOperationException();
                     }
+                }
             }
 
             _logger.LogInformation(
@@ -204,24 +214,28 @@ public sealed class OsmLoader
             return context;
         });
 
-    public GeoObjects LoadObjects(string pbfPath, GeoRequest request)
+    public GeoObjects LoadObjects(
+        string pbfPath, GeoRequest request, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNull(request);
 
-        return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false));
+        return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false, cancellationToken));
     }
 
-    public GeoObjects LoadObjects(string pbfPath, string cacheName, GeoRequest request)
+    public GeoObjects LoadObjects(
+        string pbfPath, string cacheName, GeoRequest request, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNullOrWhiteSpace(cacheName);
         Guard.NotNull(request);
 
-        return new(Load(pbfPath, cacheName, request, loadAllRelations: false));
+        return new(Load(pbfPath, cacheName, request, loadAllRelations: false, cancellationToken));
     }
 
-    private GeoContext Load(string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations) =>
+    private GeoContext Load(
+        string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations,
+        CancellationToken cancellationToken) =>
         _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
@@ -252,6 +266,7 @@ public sealed class OsmLoader
                     ignoreWays: thisType > OsmGeoType.Way || !waysNeeded,
                     ignoreRelations: false))
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     var osmGeo = source.Current();
 
                     switch (thisType)
@@ -389,45 +404,50 @@ public sealed class OsmLoader
     #region Load complete objects
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, GeoRequest request, bool lowMemoryMode = false)
+        string pbfPath, GeoRequest request, bool lowMemoryMode = false,
+        CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNull(request);
 
-        return LoadComplete(pbfPath, cacheName: null, request, filter: null, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName: null, request, filter: null, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, string cacheName, GeoRequest request, bool lowMemoryMode = false)
+        string pbfPath, string cacheName, GeoRequest request, bool lowMemoryMode = false,
+        CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNullOrWhiteSpace(cacheName);
         Guard.NotNull(request);
 
-        return LoadComplete(pbfPath, cacheName, request, filter: null, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName, request, filter: null, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
+        string pbfPath, Func<OsmGeo, bool> filter, bool lowMemoryMode = false,
+        CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNull(filter);
 
-        return LoadComplete(pbfPath, cacheName: null, request: null, filter, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName: null, request: null, filter, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
     public CompleteGeoObjects LoadCompleteObjects(
-        string pbfPath, string cacheName, Func<OsmGeo, bool> filter, bool lowMemoryMode = false)
+        string pbfPath, string cacheName, Func<OsmGeo, bool> filter, bool lowMemoryMode = false,
+        CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
         Guard.NotNullOrWhiteSpace(cacheName);
         Guard.NotNull(filter);
 
-        return LoadComplete(pbfPath, cacheName, request: null, filter, loadAllRelations: !lowMemoryMode);
+        return LoadComplete(pbfPath, cacheName, request: null, filter, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
     private CompleteGeoObjects LoadComplete(
-        string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, bool loadAllRelations) =>
+        string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, bool loadAllRelations,
+        CancellationToken cancellationToken) =>
         _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (low memory mode)"), () =>
         {
             var useCache = cacheName != null;
@@ -444,10 +464,10 @@ public sealed class OsmLoader
                 var cacheFirstStepName = CacheStepName(cacheName, 1);
 
                 if (request != null)
-                    context = Load(pbfPath, cacheFirstStepName, request, loadAllRelations);
+                    context = Load(pbfPath, cacheFirstStepName, request, loadAllRelations, cancellationToken);
                 else
                 if (filter != null)
-                    context = Load(pbfPath, cacheFirstStepName, filter, loadAllRelations);
+                    context = Load(pbfPath, cacheFirstStepName, filter, loadAllRelations, cancellationToken);
                 else
                     throw new InvalidOperationException();
             });
@@ -457,7 +477,7 @@ public sealed class OsmLoader
 
             var doneSteps = 1;
 
-            while (LoadStep(pbfPath, cacheName, context, doneSteps + 1))
+            while (LoadStep(pbfPath, cacheName, context, doneSteps + 1, cancellationToken))
                 doneSteps++;
 
             _logger.Timed(LogLevel.Debug, "Sort missing IDs", () =>
@@ -523,8 +543,10 @@ public sealed class OsmLoader
                 proceedRelationId(memberRelationId);
         });
 
-    private bool LoadStep(string pbfPath, string? cacheName, GeoContext context, int step)
+    private bool LoadStep(
+        string pbfPath, string? cacheName, GeoContext context, int step, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var cacheStepName = CacheStepName(cacheName, step);
         GeoRequest? request = null;
 
@@ -539,7 +561,7 @@ public sealed class OsmLoader
         _logger.Timed(LogLevel.Information, $"Step {step}", () =>
         {
             var newContext = request != null
-                ? Load(pbfPath, cacheStepName, request, loadAllRelations: false)
+                ? Load(pbfPath, cacheStepName, request, loadAllRelations: false, cancellationToken)
                 : _cache.Get(cacheStepName!);
 
             _logger.Timed(LogLevel.Debug, "Merge data", () =>

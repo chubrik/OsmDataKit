@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 [TestClass]
 public class LoggingTests
@@ -152,6 +153,27 @@ public class LoggingTests
             ConsoleLines());
     }
 
+    [TestMethod]
+    public void ConsoleLoggerWritesCancellation()
+    {
+        var logger = new OsmConsoleLogger();
+        var loader = new OsmLoader(logger: logger);
+        var token = new CancellationToken(canceled: true);
+
+        Assert.ThrowsException<OperationCanceledException>(
+            () => logger.Info("Outer", () => loader.LoadObjects(_pbfPath, _request, token)));
+
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                "Outer - started...",
+                $"- Load geo objects \"{_pbfPath}\" - started...",
+                $"- Load geo objects \"{_pbfPath}\" - canceled in *",
+                "Outer - canceled in *",
+            },
+            ConsoleLines());
+    }
+
     // Lines without the time prefix and with the duration replaced by "*"
     private string[] ConsoleLines() =>
         _console.ToString()
@@ -161,7 +183,7 @@ public class LoggingTests
 
     private static string MaskDuration(string line)
     {
-        foreach (var marker in new[] { " - completed in ", " - failed in " })
+        foreach (var marker in new[] { " - completed in ", " - failed in ", " - canceled in " })
         {
             var index = line.IndexOf(marker, StringComparison.Ordinal);
 

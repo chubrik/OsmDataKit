@@ -98,6 +98,12 @@ public sealed class OsmConsoleLogger : ILogger
         {
             result = action();
         }
+        catch (OperationCanceledException)
+        {
+            _depth.Value--;
+            Write(LogLevel.Warning, $"{message} - canceled in {TimedLogger.FormattedLatency(stopwatch.Elapsed)}");
+            throw;
+        }
         catch
         {
             _depth.Value--;

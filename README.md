@@ -108,6 +108,17 @@ var completeByFilter = loader.LoadCompleteObjects(pathToPbf, cacheName: "complet
 var completeByIds = loader.LoadCompleteObjects(pathToPbf, cacheName: "completeByIds", requestByIds);
 ```
 
+### Cancellation
+Every loading method accepts a `CancellationToken`. A canceled load throws `OperationCanceledException`.
+If the cache is used, the finished steps stay in it, so the next load continues from where it was stopped.
+```csharp
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+
+var complete = loader.LoadCompleteObjects(
+    pathToPbf, cacheName: "complete", requestByFilter, cancellationToken: cancellation.Token);
+```
+
 ### Logging
 By default, OsmDataKit writes nothing. To see the progress, pass any `ILogger` from `Microsoft.Extensions.Logging`.
 The built-in `OsmConsoleLogger` writes nested steps with their duration to the console.

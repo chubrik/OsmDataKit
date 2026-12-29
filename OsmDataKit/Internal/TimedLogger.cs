@@ -30,6 +30,12 @@ internal static class TimedLogger
         {
             result = action();
         }
+        catch (OperationCanceledException)
+        {
+            scope?.Dispose();
+            logger.LogWarning("{Step} - canceled in {Elapsed}", name, FormattedLatency(stopwatch.Elapsed));
+            throw;
+        }
         catch
         {
             scope?.Dispose();
