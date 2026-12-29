@@ -3,26 +3,25 @@
 [![MIT license](https://img.shields.io/github/license/chubrik/OsmDataKit)](https://github.com/chubrik/OsmDataKit/blob/main/LICENSE) 
 [![Nuget downloads](https://img.shields.io/nuget/dt/OsmDataKit)](https://www.nuget.org/packages/OsmDataKit/)
 [![GitHub stars](https://img.shields.io/github/stars/chubrik/OsmDataKit?style=social)](https://github.com/chubrik/OsmDataKit/stargazers)
-<br><br>
-
-- [Install](#install)
-- [Usage](#usage)
-- [Projects](#projects)
-- [License](#license)
-<br>
 
 The **OsmDataKit** is a tool for convenient work with the OpenStreetMap database.
 Allows loading from a PBF file a set of elementary objects as well as nested tree structures.
 It caches load results. Resistant to the integrity violations of the base.
 Saves RAM, allows you to work with whole continents.
 
-#### Problems in [OsmSharp](https://github.com/OsmSharp/core) and their solution in OsmDataKit:
+- [Install](#install)
+- [Usage](#usage)
+- [Projects](#projects)
+- [License](#license)
+<br><br>
+
+### Problems in [OsmSharp](https://github.com/OsmSharp/core) and their solution in OsmDataKit:
 
 1. **Lack of RAM.** OsmSharp uses the principle of “loading the entire database into RAM, and we’ll figure it out”
 to build complete objects. Even working with a small country, you can easily use up 16 GB of RAM.
 But what if you need the whole world?
-    - **Solution.** OsmDataKit makes three loads from the database sequentially to build complete objects.
-    In uses only the necessary minimum of information, such as coordinates, tags and relationships between elements.
+    - **Solution.** OsmDataKit reads the database in several passes (usually three) to build complete objects.
+    It keeps only the necessary minimum of information, such as coordinates, tags and relationships between elements.
 
 2. **Crash on integrity violation.** There are inevitably some integrity violations in the OSM database.
 For example, one Way may lose one Node. In this situation, OsmSharp will crash and you won’t get anything.
@@ -35,6 +34,10 @@ It is required to specify in the request absolutely all elements
 that *potentially* may be part of complete objects. Any mistake you make will result in a crash.
     - **Solution.** When using OsmDataKit, you need to specify the minimum information in the request.
     All dependent elements upon loading will be automatically found and assembled into complete objects.
+
+4. **Coordinates with binary tails.** OSM stores coordinates with a precision of 7 decimal places,
+but OsmSharp returns about a third of them with a tail: `53.904539800000006` instead of `53.9045398`.
+    - **Solution.** OsmDataKit returns exactly the values stored in OSM.
 <br><br><br>
 
 ## <a name="install"></a>Install
@@ -44,10 +47,12 @@ that *potentially* may be part of complete objects. Any mistake you make will re
 ## <a name="usage"></a>Usage
 ```csharp
 using OsmDataKit;
+using OsmSharp;
 
 // Sample queries by filter and by IDs
 bool requestByFilter(OsmGeo geo) => geo.Tags.ContainsKey("place");
 var requestByIds = new GeoRequest(nodeIds, wayIds, relationIds);
+var requestByRelationId = new GeoRequest(relationIds: [1124039]);
 
 var loader = new OsmLoader();
 
@@ -67,12 +72,12 @@ Also contains the IDs of objects not found in the database.
 ```csharp
 class GeoObjects
 {
-  NodeObject[] Nodes
-  WayObject[] Ways
-  RelationObject[] Relations
-  long[] MissingNodeIds
-  long[] MissingWayIds
-  long[] MissingRelationIds
+  IReadOnlyList<NodeObject> Nodes
+  IReadOnlyList<WayObject> Ways
+  IReadOnlyList<RelationObject> Relations
+  IReadOnlyList<long> MissingNodeIds
+  IReadOnlyList<long> MissingWayIds
+  IReadOnlyList<long> MissingRelationIds
 }
 ```
 Elementary objects are not linked to each other: `way.Nodes` and `relation.Members` are empty,
@@ -85,16 +90,47 @@ Also contains the IDs of objects not found in the database.
 ```csharp
 class CompleteGeoObjects
 {
-  NodeObject[] RootNodes
-  WayObject[] RootWays
-  RelationObject[] RootRelations
-  long[] MissingNodeIds
-  long[] MissingWayIds
-  long[] MissingRelationIds
+  IReadOnlyList<NodeObject> RootNodes
+  IReadOnlyList<WayObject> RootWays
+  IReadOnlyList<RelationObject> RootRelations
+  IReadOnlyList<long> MissingNodeIds
+  IReadOnlyList<long> MissingWayIds
+  IReadOnlyList<long> MissingRelationIds
 }
 ```
 In complete objects, `way.MissingNodeIds` and `relation.MissingMembers` contain
 only the references to objects not found in the database, and `IsFullyLoaded()` tells if there are none.
+
+### Working with objects
+```csharp
+// All the objects of the tree, each of them once
+IEnumerable<NodeObject> allNodes = completeByFilter.AllNodes();
+IEnumerable<WayObject> allWays = completeByFilter.AllWays();
+IEnumerable<RelationObject> allRelations = completeByFilter.AllRelations();
+
+foreach (RelationObject relation in completeByFilter.RootRelations)
+{
+    string? name = relation.Tags.TryGetValue("name", out var value) ? value : null;
+    string url = relation.Url; // https://www.openstreetmap.org/relation/1124039
+
+    // Direct members by their type and role
+    IEnumerable<WayObject> outerWays = relation.Members.Where(i => i.Role == "outer").Ways();
+
+    // All the nested objects at any depth
+    IEnumerable<NodeObject> nodes = relation.AllChildNodes();
+
+    // The center of the bounding box
+    Location center = relation.CenterLocation();
+}
+```
+
+### Low memory mode
+By default, OsmDataKit keeps all the relations of the database in memory during the first pass,
+so that nested relations do not need extra passes. For a whole continent, this can take a lot of memory.
+With `lowMemoryMode`, only the necessary relations are kept, at the cost of one more pass for each nesting level.
+```csharp
+var complete = loader.LoadCompleteObjects(pathToPbf, requestByFilter, lowMemoryMode: true);
+```
 
 ### Caching
 Loading from the database takes significant time, for continents it can be hours.

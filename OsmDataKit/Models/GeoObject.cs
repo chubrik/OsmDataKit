@@ -7,16 +7,34 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
+/// <summary>
+/// The base class of a node, a way and a relation.
+/// </summary>
 public abstract class GeoObject
 {
+    /// <summary>
+    /// The type of the object.
+    /// </summary>
     public abstract OsmGeoType Type { get; }
 
+    /// <summary>
+    /// The OSM ID of the object.
+    /// </summary>
     public long Id { get; }
 
+    /// <summary>
+    /// The tags of the object. Empty if there are none.
+    /// </summary>
     public IReadOnlyDictionary<string, string> Tags { get; private set; }
 
+    /// <summary>
+    /// The address of the object on openstreetmap.org.
+    /// </summary>
     public string Url => $"https://www.openstreetmap.org/{Type.ToString().ToLower()}/{Id}";
 
+    /// <summary>
+    /// Tells whether all the nested objects are loaded, at any depth.
+    /// </summary>
     public abstract bool IsFullyLoaded();
 
     // Most objects have no tags, so all of them share a single empty instance
@@ -43,6 +61,9 @@ public abstract class GeoObject
             : _noTags;
     }
 
+    /// <summary>
+    /// Adds a tag or replaces its value.
+    /// </summary>
     public void SetTag(string key, string value)
     {
         Guard.NotNull(key);
@@ -63,6 +84,10 @@ public abstract class GeoObject
 
     private static readonly string[] _nameTags = ["name:en", "int_name", "name", "name:ru"];
 
+    /// <summary>
+    /// The function used by <see cref="ToString"/>. By default, it returns the first letter of the type with the ID,
+    /// and the name if there is one: "R1124039 - Monaco".
+    /// </summary>
     public static Func<GeoObject, string> StringFormatter
     {
         get;
@@ -79,5 +104,6 @@ public abstract class GeoObject
         return attr;
     };
 
+    /// <inheritdoc/>
     public override string ToString() => StringFormatter(this);
 }

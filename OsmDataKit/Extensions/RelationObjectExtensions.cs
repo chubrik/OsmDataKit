@@ -5,8 +5,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+/// <summary>
+/// Extension methods for <see cref="RelationObject"/>.
+/// </summary>
 public static class RelationObjectExtensions
 {
+    /// <summary>
+    /// Returns all the nodes nested in the relation at any depth,
+    /// including the nodes of its ways, each of them once.
+    /// </summary>
     public static IEnumerable<NodeObject> AllChildNodes(this RelationObject relation)
     {
         Guard.NotNull(relation);
@@ -16,6 +23,9 @@ public static class RelationObjectExtensions
                        .Distinct();
     }
 
+    /// <summary>
+    /// Returns all the ways nested in the relation at any depth, each of them once.
+    /// </summary>
     public static IEnumerable<WayObject> AllChildWays(this RelationObject relation)
     {
         Guard.NotNull(relation);
@@ -25,6 +35,9 @@ public static class RelationObjectExtensions
                        .Distinct();
     }
 
+    /// <summary>
+    /// Returns all the relations nested in the relation at any depth, each of them once.
+    /// </summary>
     public static IEnumerable<RelationObject> AllChildRelations(this RelationObject relation)
     {
         Guard.NotNull(relation);

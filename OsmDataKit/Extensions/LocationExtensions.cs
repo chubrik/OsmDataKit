@@ -4,12 +4,19 @@ using OsmDataKit.Internal;
 using System;
 using System.Collections.Generic;
 
+/// <summary>
+/// Extension methods for sequences of <see cref="Location"/>.
+/// </summary>
 public static class LocationExtensions
 {
     private const long _halfCircle = 180L * Location.Scale;
     private const long _circle = 360L * Location.Scale;
 
-    // Returns the center of the bounding box
+    /// <summary>
+    /// Returns the center of the bounding box of the locations.
+    /// A box wider than 180 degrees is measured across the 180th meridian.
+    /// </summary>
+    /// <exception cref="ArgumentException">There are no locations.</exception>
     public static Location CenterLocation(this IEnumerable<Location> locations)
     {
         Guard.NotNull(locations);

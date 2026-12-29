@@ -9,6 +9,9 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
+/// <summary>
+/// A logger that writes messages to the console and indents nested steps.
+/// </summary>
 public sealed class OsmConsoleLogger : ILogger
 {
     // The console is shared by all instances
@@ -30,19 +33,26 @@ public sealed class OsmConsoleLogger : ILogger
         }
     }
 
+    /// <summary>
+    /// Creates a logger.
+    /// </summary>
+    /// <param name="minLevel">The lowest level of the messages to write.</param>
     public OsmConsoleLogger(LogLevel minLevel = LogLevel.Information)
     {
         _minLevel = minLevel;
     }
 
+    /// <inheritdoc/>
     public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None && logLevel >= _minLevel;
 
+    /// <inheritdoc/>
     public IDisposable BeginScope<TState>(TState state) where TState : notnull
     {
         _depth.Value++;
         return new Scope(this);
     }
 
+    /// <inheritdoc/>
     public void Log<TState>(
         LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
     {
@@ -59,16 +69,40 @@ public sealed class OsmConsoleLogger : ILogger
         Write(message, LevelColor(logLevel));
     }
 
+    /// <summary>
+    /// Writes a message.
+    /// </summary>
     public void Info(string message) => Write(LogLevel.Information, message);
 
+    /// <summary>
+    /// Runs the action as a named step: writes its start, and then its duration
+    /// and whether it has completed, failed or been canceled. The messages written inside are indented.
+    /// </summary>
     public void Info(string message, Action action) => Handle(message, action, endColor: null);
 
+    /// <summary>
+    /// Runs the action as a named step: writes its start, and then its duration
+    /// and whether it has completed, failed or been canceled. The messages written inside are indented.
+    /// </summary>
     public T Info<T>(string message, Func<T> action) => Handle(message, action, endColor: null);
 
+    /// <summary>
+    /// Runs the action as a named step: writes its start, and then its duration
+    /// and whether it has completed, failed or been canceled. The messages written inside are indented.
+    /// The completion is written in green.
+    /// </summary>
     public void Success(string message, Action action) => Handle(message, action, endColor: ConsoleColor.Green);
 
+    /// <summary>
+    /// Runs the action as a named step: writes its start, and then its duration
+    /// and whether it has completed, failed or been canceled. The messages written inside are indented.
+    /// The completion is written in green.
+    /// </summary>
     public T Success<T>(string message, Func<T> action) => Handle(message, action, endColor: ConsoleColor.Green);
 
+    /// <summary>
+    /// Writes a warning.
+    /// </summary>
     public void Warning(string message) => Write(LogLevel.Warning, message);
 
     private void Handle(string message, Action action, ConsoleColor? endColor)

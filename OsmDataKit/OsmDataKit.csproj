@@ -10,6 +10,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/chubrik/OsmDataKit</PackageProjectUrl>
     <RepositoryUrl>https://github.com/chubrik/OsmDataKit</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Version>4.0.0-preview.2</Version>
   </PropertyGroup>
 

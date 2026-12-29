@@ -11,6 +11,9 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 
+/// <summary>
+/// Loads geo objects from an OSM PBF file.
+/// </summary>
 public sealed class OsmLoader
 {
     private const string _defaultCacheDirectory = "$osm-cache";
@@ -18,8 +21,18 @@ public sealed class OsmLoader
     private readonly ILogger _logger;
     private readonly CacheProvider _cache;
 
+    /// <summary>
+    /// The directory of the cache files.
+    /// </summary>
     public string CacheDirectory { get; }
 
+    /// <summary>
+    /// Creates a loader.
+    /// </summary>
+    /// <param name="cacheDirectory">
+    /// The directory for the cache files. By default, "$osm-cache" in the current directory.
+    /// </param>
+    /// <param name="logger">The logger for the progress messages. By default, nothing is logged.</param>
     public OsmLoader(string? cacheDirectory = null, ILogger? logger = null)
     {
         CacheDirectory = cacheDirectory != null
@@ -32,6 +45,14 @@ public sealed class OsmLoader
 
     #region Validate
 
+    /// <summary>
+    /// Reads the whole file and logs the number of its entries and the problems found:
+    /// unsorted entries, entries without an ID, ways without nodes,
+    /// relations without members or with members without a role.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public void ValidateSource(string pbfPath, CancellationToken cancellationToken = default)
     {
         Guard.NotNull(pbfPath);
@@ -119,6 +140,16 @@ public sealed class OsmLoader
 
     #region Load objects
 
+    /// <summary>
+    /// Loads the elementary geo objects accepted by the filter.
+    /// The objects are not linked to each other: the references to nested objects are in
+    /// <see cref="WayObject.MissingNodeIds"/> and <see cref="RelationObject.MissingMembers"/>.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="filter">The function that tells whether to load the entry of the file.</param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>The loaded objects.</returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public GeoObjects LoadObjects(
         string pbfPath, Func<OsmGeo, bool> filter, CancellationToken cancellationToken = default)
     {
@@ -128,6 +159,22 @@ public sealed class OsmLoader
         return new(Load(pbfPath, cacheName: null, filter, loadAllRelations: false, cancellationToken));
     }
 
+    /// <summary>
+    /// Loads the elementary geo objects accepted by the filter.
+    /// The objects are not linked to each other: the references to nested objects are in
+    /// <see cref="WayObject.MissingNodeIds"/> and <see cref="RelationObject.MissingMembers"/>.
+    /// The result is cached: the next call with the same <paramref name="cacheName"/>
+    /// reads it from the cache without loading.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="cacheName">
+    /// The name of the cache file, without extension. The cache knows nothing about the request,
+    /// so use a new name for a new request.
+    /// </param>
+    /// <param name="filter">The function that tells whether to load the entry of the file.</param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>The loaded objects.</returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public GeoObjects LoadObjects(
         string pbfPath, string cacheName, Func<OsmGeo, bool> filter, CancellationToken cancellationToken = default)
     {
@@ -216,6 +263,16 @@ public sealed class OsmLoader
         });
     }
 
+    /// <summary>
+    /// Loads the elementary geo objects by their IDs.
+    /// The objects are not linked to each other: the references to nested objects are in
+    /// <see cref="WayObject.MissingNodeIds"/> and <see cref="RelationObject.MissingMembers"/>.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="request">The IDs of the objects to load.</param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>The loaded objects and the IDs of the requested objects not found in the file.</returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public GeoObjects LoadObjects(
         string pbfPath, GeoRequest request, CancellationToken cancellationToken = default)
     {
@@ -225,6 +282,22 @@ public sealed class OsmLoader
         return new(Load(pbfPath, cacheName: null, request, loadAllRelations: false, cancellationToken));
     }
 
+    /// <summary>
+    /// Loads the elementary geo objects by their IDs.
+    /// The objects are not linked to each other: the references to nested objects are in
+    /// <see cref="WayObject.MissingNodeIds"/> and <see cref="RelationObject.MissingMembers"/>.
+    /// The result is cached: the next call with the same <paramref name="cacheName"/>
+    /// reads it from the cache without loading.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="cacheName">
+    /// The name of the cache file, without extension. The cache knows nothing about the request,
+    /// so use a new name for a new request.
+    /// </param>
+    /// <param name="request">The IDs of the objects to load.</param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>The loaded objects and the IDs of the requested objects not found in the file.</returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public GeoObjects LoadObjects(
         string pbfPath, string cacheName, GeoRequest request, CancellationToken cancellationToken = default)
     {
@@ -407,6 +480,22 @@ public sealed class OsmLoader
 
     #region Load complete objects
 
+    /// <summary>
+    /// Loads the geo objects by their IDs together with all their nested objects:
+    /// the nodes of ways and the members of relations at any depth. The file is read in several passes.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="request">The IDs of the objects to load.</param>
+    /// <param name="lowMemoryMode">
+    /// If <see langword="true"/>, the relations of the file are not kept in memory during the first pass,
+    /// at the cost of one more pass for each nesting level of relations.
+    /// </param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>
+    /// The top-level objects with all the others nested in them,
+    /// and the IDs of all the objects not found in the file.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, GeoRequest request, bool lowMemoryMode = false,
         CancellationToken cancellationToken = default)
@@ -417,6 +506,28 @@ public sealed class OsmLoader
         return LoadComplete(pbfPath, cacheName: null, request, filter: null, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
+    /// <summary>
+    /// Loads the geo objects by their IDs together with all their nested objects:
+    /// the nodes of ways and the members of relations at any depth. The file is read in several passes.
+    /// The result is cached: the next call with the same <paramref name="cacheName"/>
+    /// reads it from the cache without loading.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="cacheName">
+    /// The name of the cache file, without extension. The cache knows nothing about the request,
+    /// so use a new name for a new request.
+    /// </param>
+    /// <param name="request">The IDs of the objects to load.</param>
+    /// <param name="lowMemoryMode">
+    /// If <see langword="true"/>, the relations of the file are not kept in memory during the first pass,
+    /// at the cost of one more pass for each nesting level of relations.
+    /// </param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>
+    /// The top-level objects with all the others nested in them,
+    /// and the IDs of all the objects not found in the file.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, GeoRequest request, bool lowMemoryMode = false,
         CancellationToken cancellationToken = default)
@@ -428,6 +539,22 @@ public sealed class OsmLoader
         return LoadComplete(pbfPath, cacheName, request, filter: null, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
+    /// <summary>
+    /// Loads the geo objects accepted by the filter together with all their nested objects:
+    /// the nodes of ways and the members of relations at any depth. The file is read in several passes.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="filter">The function that tells whether to load the entry of the file.</param>
+    /// <param name="lowMemoryMode">
+    /// If <see langword="true"/>, the relations of the file are not kept in memory during the first pass,
+    /// at the cost of one more pass for each nesting level of relations.
+    /// </param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>
+    /// The top-level objects with all the others nested in them,
+    /// and the IDs of all the objects not found in the file.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, Func<OsmGeo, bool> filter, bool lowMemoryMode = false,
         CancellationToken cancellationToken = default)
@@ -438,6 +565,28 @@ public sealed class OsmLoader
         return LoadComplete(pbfPath, cacheName: null, request: null, filter, loadAllRelations: !lowMemoryMode, cancellationToken);
     }
 
+    /// <summary>
+    /// Loads the geo objects accepted by the filter together with all their nested objects:
+    /// the nodes of ways and the members of relations at any depth. The file is read in several passes.
+    /// The result is cached: the next call with the same <paramref name="cacheName"/>
+    /// reads it from the cache without loading.
+    /// </summary>
+    /// <param name="pbfPath">The path to the OSM PBF file.</param>
+    /// <param name="cacheName">
+    /// The name of the cache file, without extension. The cache knows nothing about the request,
+    /// so use a new name for a new request.
+    /// </param>
+    /// <param name="filter">The function that tells whether to load the entry of the file.</param>
+    /// <param name="lowMemoryMode">
+    /// If <see langword="true"/>, the relations of the file are not kept in memory during the first pass,
+    /// at the cost of one more pass for each nesting level of relations.
+    /// </param>
+    /// <param name="cancellationToken">The token to cancel the operation.</param>
+    /// <returns>
+    /// The top-level objects with all the others nested in them,
+    /// and the IDs of all the objects not found in the file.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public CompleteGeoObjects LoadCompleteObjects(
         string pbfPath, string cacheName, Func<OsmGeo, bool> filter, bool lowMemoryMode = false,
         CancellationToken cancellationToken = default)
