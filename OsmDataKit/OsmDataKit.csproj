@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <Version>4.0.0-preview.3</Version>
+    <Version>4.0.0-preview.4</Version>
     <Authors>Arkadi Chubrik</Authors>
     <Copyright>© 2018–2026 Arkadi Chubrik</Copyright>
     <Description>Loads complete nested geo objects from OSM PBF files, with low memory usage and result caching.</Description>

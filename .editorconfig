@@ -1,0 +1,37 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,slnx,yml}]
+indent_size = 2
+
+[*.{cs,csproj}]
+charset = utf-8-bom
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped
+csharp_using_directive_placement = inside_namespace
+dotnet_sort_system_directives_first = false
+
+# Matters of taste
+dotnet_diagnostic.IDE0290.severity = none
+dotnet_diagnostic.IDE0305.severity = none
+dotnet_diagnostic.IDE0306.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+# Not available in netstandard2.0 and net48
+dotnet_diagnostic.IDE0057.severity = none
+dotnet_diagnostic.IDE0330.severity = none
+dotnet_diagnostic.CA1512.severity = none
+dotnet_diagnostic.CA1845.severity = none
+dotnet_diagnostic.SYSLIB1045.severity = none

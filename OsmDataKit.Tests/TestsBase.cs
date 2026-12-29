@@ -7,7 +7,19 @@ using System.IO;
 
 public abstract class TestsBase
 {
-    protected static readonly string PbfPath = Path.Combine("..", "..", "..", "App_Data", "antarctica.osm.pbf");
+    private static readonly string _pbfPath = Path.Combine("..", "..", "..", "App_Data", "antarctica.osm.pbf");
+
+    // The file is too large for the repository, so the tests that need it are skipped without it
+    protected static string PbfPath
+    {
+        get
+        {
+            if (!File.Exists(_pbfPath))
+                Assert.Inconclusive($"The test needs the file \"{Path.GetFullPath(_pbfPath)}\"");
+
+            return _pbfPath;
+        }
+    }
 
     protected OsmLoader Loader { get; private set; } = null!;
 
