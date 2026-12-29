@@ -38,8 +38,8 @@ public sealed class OsmLoader
 
         _logger.Timed(LogLevel.Information, $"Validate OSM source \"{pbfPath}\"", () =>
         {
-            var previousType = OsmGeoType.Node;
-            long? previousId = 0;
+            var prevType = OsmGeoType.Node;
+            long? prevId = 0;
             long thisCount = 0;
             long totalCount = 0;
             var noIdCount = 0;
@@ -47,21 +47,21 @@ public sealed class OsmLoader
             var relNoMembersCount = 0;
             var relNoRoleCount = 0;
 
-            using (var fileStream = File.OpenRead(pbfPath))
+            using (var stream = File.OpenRead(pbfPath))
             {
-                var osmSource = new PBFOsmStreamSource(fileStream);
+                var source = new PBFOsmStreamSource(stream);
 
-                foreach (var osmGeo in osmSource)
+                foreach (var osmGeo in source)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     totalCount++;
 
-                    if (osmGeo.Type > previousType)
+                    if (osmGeo.Type > prevType)
                     {
-                        _logger.LogInformation("{Count} {Type}s found", thisCount, previousType.ToString().ToLower());
+                        _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLower());
                         thisCount = 0;
-                        previousType = osmGeo.Type;
-                        previousId = 0;
+                        prevType = osmGeo.Type;
+                        prevId = 0;
                     }
 
                     thisCount++;
@@ -69,12 +69,12 @@ public sealed class OsmLoader
 
                     if (id != null)
                     {
-                        if (osmGeo.Type < previousType || id < previousId)
+                        if (osmGeo.Type < prevType || id < prevId)
                             _logger.LogWarning(
-                                "Entries are not sorted: was {PreviousType}-{PreviousId}, then {Type}-{Id}",
-                                previousType, previousId, osmGeo.Type, id);
+                                "Entries are not sorted: was {PrevType}-{PrevId}, then {Type}-{Id}",
+                                prevType, prevId, osmGeo.Type, id);
 
-                        previousId = id;
+                        prevId = id;
                     }
                     else
                         noIdCount++;
@@ -98,7 +98,7 @@ public sealed class OsmLoader
                 }
             }
 
-            _logger.LogInformation("{Count} {Type}s found", thisCount, previousType.ToString().ToLower());
+            _logger.LogInformation("{Count} {Type}s found", thisCount, prevType.ToString().ToLower());
             _logger.LogInformation("{Count} total entries", totalCount);
 
             if (noIdCount > 0)
@@ -140,8 +140,9 @@ public sealed class OsmLoader
 
     private GeoContext Load(
         string pbfPath, string? cacheName, Func<OsmGeo, bool> filter, bool loadAllRelations,
-        CancellationToken cancellationToken) =>
-        _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
+        CancellationToken cancellationToken)
+    {
+        return _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
 
@@ -153,9 +154,9 @@ public sealed class OsmLoader
             var loadedRelations = new Dictionary<long, RelationObject>();
             var allRelations = loadAllRelations ? new Dictionary<long, RelationObject>() : null;
 
-            using (var fileStream = File.OpenRead(pbfPath))
+            using (var stream = File.OpenRead(pbfPath))
             {
-                var source = new PBFOsmStreamSource(fileStream);
+                var source = new PBFOsmStreamSource(stream);
 
                 foreach (var osmGeo in source)
                 {
@@ -213,6 +214,7 @@ public sealed class OsmLoader
 
             return context;
         });
+    }
 
     public GeoObjects LoadObjects(
         string pbfPath, GeoRequest request, CancellationToken cancellationToken = default)
@@ -235,8 +237,9 @@ public sealed class OsmLoader
 
     private GeoContext Load(
         string pbfPath, string? cacheName, GeoRequest request, bool loadAllRelations,
-        CancellationToken cancellationToken) =>
-        _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
+        CancellationToken cancellationToken)
+    {
+        return _logger.Timed(LogLevel.Information, $"Load geo objects \"{pbfPath}\"", () =>
         {
             var useCache = cacheName != null;
 
@@ -253,9 +256,9 @@ public sealed class OsmLoader
             List<long>? missingNodeIds = null;
             List<long>? missingWayIds = null;
 
-            using (var fileStream = File.OpenRead(pbfPath))
+            using (var stream = File.OpenRead(pbfPath))
             {
-                var source = new PBFOsmStreamSource(fileStream);
+                var source = new PBFOsmStreamSource(stream);
                 var thisType = requestNodeIds.Count > 0 ? OsmGeoType.Node : requestWayIds.Count > 0 ? OsmGeoType.Way : OsmGeoType.Relation;
                 var relationsNeeded = requestRelationIds.Count > 0 || loadAllRelations;
                 var waysNeeded = requestWayIds.Count > 0 || !relationsNeeded;
@@ -386,6 +389,7 @@ public sealed class OsmLoader
 
             return context;
         });
+    }
 
     private List<long> GetMissingIds<T>(string typeName, HashSet<long> requestIds, Dictionary<long, T> loaded)
     {
@@ -447,8 +451,9 @@ public sealed class OsmLoader
 
     private CompleteGeoObjects LoadComplete(
         string pbfPath, string? cacheName, GeoRequest? request, Func<OsmGeo, bool>? filter, bool loadAllRelations,
-        CancellationToken cancellationToken) =>
-        _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (low memory mode)"), () =>
+        CancellationToken cancellationToken)
+    {
+        return _logger.Timed(LogLevel.Information, "Load complete geo objects" + (loadAllRelations ? "" : " (low memory mode)"), () =>
         {
             var useCache = cacheName != null;
             GeoContext? context = null;
@@ -507,8 +512,10 @@ public sealed class OsmLoader
 
             return CompleteObjects(context);
         });
+    }
 
-    private void FilterAllRelations(GeoContext context, Dictionary<long, RelationObject> allRelations) =>
+    private void FilterAllRelations(GeoContext context, Dictionary<long, RelationObject> allRelations)
+    {
         _logger.Timed(LogLevel.Debug, "Filter all relations", () =>
         {
             var relations = context.Relations;
@@ -542,6 +549,7 @@ public sealed class OsmLoader
             foreach (var memberRelationId in allMemberRelationIds)
                 proceedRelationId(memberRelationId);
         });
+    }
 
     private bool LoadStep(
         string pbfPath, string? cacheName, GeoContext context, int step, CancellationToken cancellationToken)
@@ -584,8 +592,9 @@ public sealed class OsmLoader
         return true;
     }
 
-    private GeoRequest? NextRequest(GeoContext context) =>
-        _logger.Timed(LogLevel.Debug, "Calculate request", () =>
+    private GeoRequest? NextRequest(GeoContext context)
+    {
+        return _logger.Timed(LogLevel.Debug, "Calculate request", () =>
         {
             var nodes = context.Nodes;
             var ways = context.Ways;
@@ -616,9 +625,11 @@ public sealed class OsmLoader
                 ? new GeoRequest(needNodeIds, needWayIds, needRelIds)
                 : null;
         });
+    }
 
-    private CompleteGeoObjects CompleteObjects(GeoContext context) =>
-        _logger.Timed(LogLevel.Information, "Build complete objects", () =>
+    private CompleteGeoObjects CompleteObjects(GeoContext context)
+    {
+        return _logger.Timed(LogLevel.Information, "Build complete objects", () =>
         {
             var allNodes = context.Nodes;
             var allWays = context.Ways;
@@ -698,6 +709,7 @@ public sealed class OsmLoader
 
             return completeGeos;
         });
+    }
 
     // Every relation in a cycle is a child, so a cycle without outer parents needs one of its relations as a root.
     // Requested relations go first in the collection, so they are preferred.
